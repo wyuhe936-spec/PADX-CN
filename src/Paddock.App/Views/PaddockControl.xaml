@@ -118,6 +118,9 @@
         <ContextMenu Opened="ContextMenu_Opened">
             <MenuItem Header="Select all icons" InputGestureText="Ctrl+A" Click="ContextMenu_SelectAll" />
             <MenuItem x:Name="MoveSelectionItem" Header="Move selected icons" />
+            <MenuItem x:Name="PinAppItem" Header="Pin application window" SubmenuOpened="PinApp_Opened">
+                <MenuItem IsEnabled="False" Header="…" />
+            </MenuItem>
             <MenuItem x:Name="UndoIconMoveItem" Header="Undo icon move"
                       InputGestureText="Ctrl+Z" Click="ContextMenu_UndoMove" />
             <Separator />

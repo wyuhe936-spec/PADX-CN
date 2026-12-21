@@ -290,6 +290,12 @@ public class SettingsViewModel : INotifyPropertyChanged
         set { S.NewPadHotkey = value; HotkeysChanged(); }
     }
 
+    public string PinAppHotkey
+    {
+        get => S.PinAppHotkey;
+        set { S.PinAppHotkey = value; HotkeysChanged(); }
+    }
+
     public string RollUpAllHotkey
     {
         get => S.RollUpAllHotkey;

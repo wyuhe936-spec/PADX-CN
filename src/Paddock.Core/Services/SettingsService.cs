@@ -34,6 +34,7 @@ public class SettingsService
         settings.AutoMode ??= new AutoModeSettings();
         settings.AutoMode.Normalize();
         settings.AutoSortRules ??= [];
+        settings.AppWindowPositions ??= new();
 
         lock (_lock)
         {
@@ -76,6 +77,7 @@ public class SettingsService
                 loaded.AutoMode ??= new AutoModeSettings();
                 loaded.AutoMode.Normalize();
                 loaded.AutoSortRules ??= [];
+                loaded.AppWindowPositions ??= new();
 
                 // The deserializer builds a plain dictionary; resolution keys are matched case-insensitively.
                 loaded.ResolutionDefaults = new Dictionary<string, string>(

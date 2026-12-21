@@ -71,6 +71,7 @@ public partial class App : Application
 
     /// <summary>Owns the live paddock windows.</summary>
     internal PaddockHost? Host { get; private set; }
+    internal WindowPins Pins { get; private set; } = null!;
 
     /// <summary>
     /// Moves what older versions put in Desktop\.Paddock back onto the desktop
@@ -165,6 +166,7 @@ public partial class App : Application
         // Save layout when Windows is shutting down or the user logs off
         SessionEnding += (_, _) => PaddockManager.SaveLayout();
 
+        Pins = new WindowPins(this);
         InitializeTrayIcon();
 
         // Older versions moved pad items into Desktop\.Paddock; they go back
@@ -196,6 +198,7 @@ public partial class App : Application
 
         Host = new PaddockHost(this);
         Host.Pinned += () => _search?.PinToDesktop();
+        Host.Pinned += Pins.Repin;
         Host.Start();
         AutoOrganizer = new AutoOrganizer(this);
 
@@ -389,6 +392,7 @@ public partial class App : Application
             ShowImageMargin = true,
         };
         menu.Items.Add(T("New Pad"), Helpers.TrayMenuIcons.NewPad(iconSize), (_, _) => CreateNewPaddock());
+        menu.Items.Add(Pins.TrayMenu());
         menu.Items.Add(T("Auto Organize"), Helpers.TrayMenuIcons.AutoOrganize(iconSize), (_, _) => RunAutoOrganize());
         menu.Items.Add(T("Arrange Pads"), Helpers.TrayMenuIcons.ArrangePads(iconSize), (_, _) => AutoOrganizer?.ArrangePads());
         menu.Items.Add(BuildConfigMenu(iconSize));
@@ -595,6 +599,7 @@ public partial class App : Application
             (settings.ShowHiddenHotkey, ShowHiddenPads),
             (settings.SettingsHotkey, OpenSettings),
             (settings.SearchHotkey, OpenSearch),
+            (settings.PinAppHotkey, Pins.ToggleForeground),
         };
 
         if (settings.QuickHideEnabled)
@@ -876,6 +881,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Pins?.Dispose();
         PaddockManager?.SaveLayout();
 
         // Without padx the desktop is Windows' again: its icons come back,

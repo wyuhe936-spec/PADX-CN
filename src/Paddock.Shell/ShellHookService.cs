@@ -143,6 +143,8 @@ public class ShellHookService
     /// of the z-order when the shell's desktop window cannot be found, which has
     /// the same practical effect (the desktop is kept below normal windows).
     /// </summary>
+    public Func<IntPtr, bool>? IsPinnedApplication { get; set; }
+
     private IntPtr GetZOrderAnchor(IntPtr ownWindowHandle)
     {
         var desktop = GetDesktopWindow();
@@ -155,7 +157,7 @@ public class ShellHookService
         // or they end up hidden behind it. So: insert after the first window
         // above the desktop that is not one of ours.
         var above = NativeMethods.GetWindow(desktop, NativeMethods.GW_HWNDPREV);
-        while (above != IntPtr.Zero && IsOwnWindow(above))
+        while (above != IntPtr.Zero && (IsOwnWindow(above) || IsPinnedApplication?.Invoke(above) == true))
             above = NativeMethods.GetWindow(above, NativeMethods.GW_HWNDPREV);
 
         return above == IntPtr.Zero ? NativeMethods.HWND_TOP : above;

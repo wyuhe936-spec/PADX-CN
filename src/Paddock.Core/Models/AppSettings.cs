@@ -28,6 +28,8 @@ public class AppSettings
 
     /// <summary>Global shortcut that starts drawing a new pad. Empty disables it.</summary>
     public string NewPadHotkey { get; set; } = "Ctrl+Alt+N";
+    public string PinAppHotkey { get; set; } = "Ctrl+Alt+F";
+    public Dictionary<string, AppWindowBounds> AppWindowPositions { get; set; } = new();
 
     /// <summary>Global shortcut that rolls every pad up, or expands them all again.</summary>
     public string RollUpAllHotkey { get; set; } = "Ctrl+Alt+R";
@@ -86,3 +88,5 @@ public class AppSettings
     public List<AutoSortRule> AutoSortRules { get; set; } = new();
     public bool AutoSortEnabled { get; set; }
 }
+
+public record AppWindowBounds(int X, int Y, int Width, int Height, bool Locked);

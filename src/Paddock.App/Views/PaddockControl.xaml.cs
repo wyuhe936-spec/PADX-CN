@@ -157,6 +157,12 @@ public partial class PaddockControl : UserControl
         });
     }
 
+    private void PinApp_Opened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource == PinAppItem)
+            CurrentApp.Pins.Fill(PinAppItem, ViewModel.Icons);
+    }
+
     /// <summary>Ticks the pad's current colour each time the menu opens.</summary>
     private void ContextMenu_Opened(object sender, RoutedEventArgs e)
     {
