@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Light theme — Apple-inspired minimalism
+        Bright, airy, clean. Depth via soft shadows.
+    -->
+
+    <!-- Paddock surface -->
+    <SolidColorBrush x:Key="PaddockDefaultBackground" Color="#F2F2F7" />
+    <SolidColorBrush x:Key="PaddockTitleText" Color="#8E8E93" />
+    <SolidColorBrush x:Key="PaddockIconText" Color="#1C1C1E" />
+    <SolidColorBrush x:Key="PaddockGripDot" Color="#C7C7CC" />
+
+    <!-- Icon hover / drop feedback -->
+    <SolidColorBrush x:Key="PaddockIconHover" Color="#14000000" />
+    <SolidColorBrush x:Key="PaddockDropHighlight" Color="#990A84FF" />
+
+    <!-- Close button -->
+    <SolidColorBrush x:Key="PaddockCloseBackground" Color="#E5E5EA" />
+    <SolidColorBrush x:Key="PaddockCloseText" Color="#8E8E93" />
+
+    <!-- General UI -->
+    <SolidColorBrush x:Key="WindowBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#1C1C1E" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#8E8E93" />
+    <SolidColorBrush x:Key="TextTertiary" Color="#AEAEB2" />
+    <SolidColorBrush x:Key="AccentColor" Color="#007AFF" />
+    <SolidColorBrush x:Key="SurfaceColor" Color="#F2F2F7" />
+    <SolidColorBrush x:Key="SurfaceSecondary" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Separator" Color="#E5E5EA" />
+
+    <!-- Settings window -->
+    <SolidColorBrush x:Key="SettingsBackground" Color="#F2F2F7" />
+    <SolidColorBrush x:Key="SettingsCardBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SettingsCardBorder" Color="#E5E5EA" />
+
+    <!-- Defaults -->
+    <sys:Double x:Key="PaddockDefaultOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.92</sys:Double>
+    <CornerRadius x:Key="PaddockDefaultCornerRadius">16</CornerRadius>
+
+</ResourceDictionary>
