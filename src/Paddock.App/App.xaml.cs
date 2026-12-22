@@ -429,7 +429,11 @@ public partial class App : Application
         menu.Items.Add(T("Exit"), Helpers.TrayMenuIcons.Exit(iconSize), (_, _) => ExitApplication());
 
         _trayIcon.ContextMenuStrip = menu;
-        _trayIcon.DoubleClick += (_, _) => TogglePaddocks();
+        _trayIcon.MouseDoubleClick += (_, e) =>
+        {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left)
+                OpenSettings();
+        };
     }
 
     /// <summary>Config ▸ Save, Load (opens the configs window), folder, Reset.</summary>
