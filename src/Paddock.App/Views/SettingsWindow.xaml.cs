@@ -16,6 +16,7 @@ public partial class SettingsWindow : Window
         _viewModel = new SettingsViewModel(app.Settings);
         DataContext = _viewModel;
         LoadRules();
+        app.PaddockManager.LayoutChanged += RefreshUndo;
     }
 
     private static App CurrentApp => (App)Application.Current;
@@ -28,6 +29,7 @@ public partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        CurrentApp.PaddockManager.LayoutChanged -= RefreshUndo;
         _viewModel.FlushSave();
         base.OnClosed(e);
     }
@@ -47,7 +49,6 @@ public partial class SettingsWindow : Window
 
     private void ManageConfigs_Click(object sender, RoutedEventArgs e) => CurrentApp.OpenConfigs();
 
-    private void RunAutoOrganize_Click(object sender, RoutedEventArgs e) => CurrentApp.RunAutoOrganize();
 
     private void ResetAppearance_Click(object sender, RoutedEventArgs e) => _viewModel.ResetAppearance();
 }

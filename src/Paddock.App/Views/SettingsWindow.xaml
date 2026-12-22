@@ -824,36 +824,38 @@
                 <TabItem Header="04  AUTO MODE">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                         <StackPanel>
-                            <DockPanel Margin="0,14,0,6">
-                                <Button x:Name="PauseRules" DockPanel.Dock="Right" Style="{StaticResource D.Button}"
-                                        Click="PauseRules_Click" Content="PAUSE RULES" />
-                                <TextBlock Text="// RULES FOR NEW ITEMS" Style="{StaticResource D.Section}" Margin="0" FontSize="13" VerticalAlignment="Center" />
+                            <DockPanel Margin="0,16,0,6">
+                                <CheckBox x:Name="RulesSwitch" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
+                                          Click="RulesSwitch_Click" AutomationProperties.Name="Auto-sort new desktop items"
+                                          ToolTip="Auto-sort new desktop items" VerticalAlignment="Center" />
+                                <TextBlock x:Name="RuleStatus" DockPanel.Dock="Right" Style="{StaticResource D.Label}" Margin="0,0,10,0" />
+                                <TextBlock Text="Auto-sort new desktop items" Style="{StaticResource D.Label}" FontWeight="SemiBold" FontSize="15" />
                             </DockPanel>
-                            <TextBlock x:Name="RuleStatus" Style="{StaticResource D.Label}" TextWrapping="Wrap" />
-                            <TextBlock Style="{StaticResource D.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}" Margin="0,5,0,4"
-                                       Text="Separate entries with commas. The first matching rule wins. Preview and confirm to save. Files stay in place and other pads are left alone." />
+                            <TextBlock Style="{StaticResource D.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
+                                       Text="The switch only affects new items. Sort now uses the rules below on loose desktop items. No pads are created or rearranged." />
+                            <WrapPanel Margin="0,14,0,8">
+                                <Button x:Name="SortNow" Style="{StaticResource D.Button}" Content="SORT NOW" Click="RunAutoOrganize_Click" Foreground="{StaticResource D.Accent}" />
+                                <Button x:Name="UndoSort" Style="{StaticResource D.Button}" Content="Undo last sort" Click="UndoSort_Click" Margin="7,0,0,0" />
+                            </WrapPanel>
+                            <TextBlock x:Name="SortStatus" Style="{StaticResource D.Label}" TextWrapping="Wrap"/>
+                            <TextBlock Text="// RULES FOR NEW ITEMS" Style="{StaticResource D.Section}" FontSize="13" />
+                            <TextBlock Style="{StaticResource D.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
+                                       Text="Separate terms with commas. First match wins. Save edits for the tray menu and new items." />
                             <StackPanel x:Name="RuleRows" />
                             <WrapPanel Margin="0,10,0,6">
                                 <Button Style="{StaticResource D.Button}" Content="+ ADD RULE" Click="AddRule_Click" />
                                 <Button Style="{StaticResource D.Button}" Content="DEFAULT RULES" Click="DefaultRules_Click" Margin="6,0" />
                                 <Button x:Name="PreviewRules" Style="{StaticResource D.Button}" Content="PREVIEW RULES" Click="PreviewRules_Click" Foreground="{StaticResource D.Accent}" />
+                                <Button Style="{StaticResource D.Button}" Content="SAVE RULES" Click="SaveRules_Click" Margin="6,0,0,0" />
                             </WrapPanel>
                             <TextBlock x:Name="RuleMessage" TextWrapping="Wrap" Style="{StaticResource D.Label}" />
                             <StackPanel x:Name="RuleConfirmation" Visibility="Collapsed">
                                 <ScrollViewer MaxHeight="154" VerticalScrollBarVisibility="Auto" Margin="0,6">
                                     <TextBlock x:Name="RuleResults" TextWrapping="Wrap" Style="{StaticResource D.Label}" Foreground="{StaticResource D.Accent}" />
                                 </ScrollViewer>
-                                <CheckBox x:Name="IncludePreview" Content="Also sort the items listed above" Foreground="{StaticResource D.Text}" Margin="0,0,0,8" />
-                                <Button x:Name="EnableRules" Style="{StaticResource D.Button}" Content="CONFIRM AND ENABLE" Click="EnableRules_Click"
+                                <Button x:Name="ApplyPreview" Style="{StaticResource D.Button}" Content="SORT PREVIEWED ITEMS" Click="ApplyPreview_Click"
                                         HorizontalAlignment="Left" Foreground="{StaticResource D.Accent}" />
                             </StackPanel>
-                            <TextBlock Text="// AUTO ORGANIZE" Style="{StaticResource D.Section}" />
-                            <TextBlock Style="{StaticResource D.Hint}" Margin="0,0,0,10"
-                                       Text="sorts the desktop and every unlocked pad into category pads: folders, documents, media, browsers, dev tools, design &amp; cad... shortcuts are judged by the program they launch. locked pads are never touched. a bar in the corner lets you accept or revert." />
-
-                            <Button Style="{StaticResource D.Button}" Content="RUN AUTO ORGANIZE" HorizontalAlignment="Left"
-                                    Foreground="{StaticResource D.Accent}" Margin="0,0,0,6" Click="RunAutoOrganize_Click" />
-
                             <TextBlock Text="// LAYOUT" Style="{StaticResource D.Section}" />
 
                             <Border Style="{StaticResource D.Row}">
@@ -866,20 +868,6 @@
                                     <StackPanel>
                                         <TextBlock Text="Icons per row" Style="{StaticResource D.Label}" />
                                         <TextBlock Text="most icons side by side; pads grow downwards after that" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <Slider Style="{StaticResource D.Slider}" Minimum="1" Maximum="5"
-                                                TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MinItemsPerPad}" />
-                                        <TextBlock Style="{StaticResource D.Value}" Text="{Binding MinItemsPerPad}" />
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="Smallest pad" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="categories with fewer icons go into &quot;other&quot;" Style="{StaticResource D.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
@@ -899,70 +887,6 @@
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// PADS" Style="{StaticResource D.Section}" />
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <RadioButton Style="{StaticResource D.Segment}" Content="DEFAULT"
-                                                     IsChecked="{Binding AutoColorMode, Converter={StaticResource Eq}, ConverterParameter=Default}" />
-                                        <RadioButton Style="{StaticResource D.Segment}" Content="CATEGORY"
-                                                     IsChecked="{Binding AutoColorMode, Converter={StaticResource Eq}, ConverterParameter=ByCategory}" />
-                                        <RadioButton Style="{StaticResource D.Segment}" Content="RANDOM"
-                                                     IsChecked="{Binding AutoColorMode, Converter={StaticResource Eq}, ConverterParameter=Random}" />
-                                        <RadioButton Style="{StaticResource D.Segment}" Content="GLASS"
-                                                     IsChecked="{Binding AutoColorMode, Converter={StaticResource Eq}, ConverterParameter=Glass}" />
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="Pad colors" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="default follows appearance (glass too)" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
-                                              VerticalAlignment="Center" IsChecked="{Binding LockCreatedPads}" />
-                                    <StackPanel>
-                                        <TextBlock Text="Lock created pads" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="the next run then only sorts new desktop icons" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
-                                              VerticalAlignment="Center" IsChecked="{Binding IncludeSystemIcons}" />
-                                    <StackPanel>
-                                        <TextBlock Text="Include system icons" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="recycle bin, your user folder, this pc...: a shortcut goes in a pad, the desktop icon is hidden" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
-                                              VerticalAlignment="Center" IsChecked="{Binding IncludeAllUsersDesktop}" />
-                                    <StackPanel>
-                                        <TextBlock Text="Include all-users shortcuts" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="programs installed for everyone; asks for admin permission, and removes them for other accounts on this pc too" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
-                                              VerticalAlignment="Center" IsChecked="{Binding AnimateAutoMode}" />
-                                    <StackPanel>
-                                        <TextBlock Text="Animate" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="fade out, then reveal the new pads one by one" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

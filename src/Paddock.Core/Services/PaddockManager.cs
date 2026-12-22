@@ -322,6 +322,7 @@ public class PaddockManager
         foreach (var item in entries)
         {
             source.Icons.Remove(item.Entry);
+            item.Entry.InLastSort = false;
             item.Entry.GridPosition = GetNextGridPosition(target);
             target.Icons.Add(item.Entry);
         }

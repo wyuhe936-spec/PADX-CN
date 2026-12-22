@@ -766,7 +766,7 @@ internal sealed class PaddockHost : IDisposable
     /// With <paramref name="announce"/>, newly arrived items (a download, a
     /// new file) bring it back — even after ×, at a size that fits — and blink.
     /// </summary>
-    internal void SyncDesktopPad(bool announce)
+    internal void SyncDesktopPad(bool announce, bool preserveBounds = false)
     {
         var manager = _app.PaddockManager;
         if (manager.GetDesktopPad() is not { } model)
@@ -823,7 +823,7 @@ internal sealed class PaddockHost : IDisposable
             return;
 
         // Coming into view, or more to show: make it fit what it holds.
-        if (!model.Locked && (wasEmpty || !window.IsVisible || arrived.Count > 0))
+        if (!preserveBounds && !model.Locked && (wasEmpty || !window.IsVisible || arrived.Count > 0))
             FitDesktopPad(model, window, grow: !wasEmpty && window.IsVisible);
 
         if (!window.IsVisible)

@@ -26,9 +26,23 @@ public partial class SettingsWindow
         foreach (var rule in rules)
             AddRule(new AutoSortRule { Pattern = rule.Pattern, MatchType = rule.MatchType, TargetPaddockId = rule.TargetPaddockId });
         ResetPreview();
-        RuleStatus.Text = Lang.T(settings.AutoSortEnabled
-            ? "Rules are on. Edits take effect after confirmation." : "Rules are off. Preview before enabling.");
-        PauseRules.Visibility = settings.AutoSortEnabled ? Visibility.Visible : Visibility.Collapsed;
+        RefreshRuleState();
+    }
+
+    private void RefreshRuleState()
+    {
+        var enabled = CurrentApp.Settings.Settings.AutoSortEnabled;
+        RulesSwitch.IsChecked = enabled;
+        RuleStatus.Text = Lang.T(enabled ? "Enabled" : "Disabled");
+        RefreshUndo();
+    }
+
+    private void RefreshUndo()
+    {
+        var count = DesktopRules.UndoCount(CurrentApp.PaddockManager);
+        UndoSort.Content = count == 0 ? Lang.T("Undo last sort") : Lang.F("Undo last sort ({0})", count);
+        UndoSort.IsEnabled = count > 0 && SortNow.IsEnabled;
+        UndoSort.Opacity = UndoSort.IsEnabled ? 1 : 0.5;
     }
 
     private void AddRule(AutoSortRule rule)
@@ -99,18 +113,64 @@ public partial class SettingsWindow
         _revision++;
         _preview = null;
         RuleMessage.Text = "";
-        IncludePreview.IsChecked = false;
+        SortStatus.Text = "";
         RuleConfirmation.Visibility = Visibility.Collapsed;
     }
 
     private void AddRule_Click(object sender, RoutedEventArgs e) => AddRule(new AutoSortRule());
     private void DefaultRules_Click(object sender, RoutedEventArgs e) => LoadRules(defaults: true);
 
-    private void PauseRules_Click(object sender, RoutedEventArgs e)
+    private bool ValidateDraft()
     {
-        CurrentApp.Settings.Settings.AutoSortEnabled = false;
+        if (ValidRules()) return true;
+        SortStatus.Text = Lang.T("Choose a visible pad and enter valid terms for every rule. Use domains without https://.");
+        return false;
+    }
+
+    private void RulesSwitch_Click(object sender, RoutedEventArgs e)
+    {
+        var enabled = RulesSwitch.IsChecked == true;
+        if (enabled && !ValidateDraft()) { RefreshRuleState(); return; }
+        var app = CurrentApp;
+        if (enabled)
+        {
+            // Establish the baseline before the switch goes live.
+            app.Host?.SyncDesktopPad(false, preserveBounds: true);
+            app.Settings.Settings.AutoSortRules = CopyRules();
+        }
+        app.Settings.Settings.AutoSortEnabled = enabled;
+        app.Settings.Save();
+        ResetPreview();
+        RefreshRuleState();
+        SortStatus.Text = Lang.T(enabled ? "Only future arrivals will be sorted." : "Automatic sorting stopped. Existing icons are unchanged.");
+    }
+
+    private void SaveRules_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateDraft()) return;
+        CurrentApp.Settings.Settings.AutoSortRules = CopyRules();
         CurrentApp.Settings.Save();
-        LoadRules();
+        ResetPreview();
+        SortStatus.Text = Lang.T("Rules saved. Switch unchanged.");
+    }
+
+    private async void RunAutoOrganize_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateDraft() || CurrentApp.AutoOrganizer is not { } organizer) return;
+        ResetPreview();
+        SortNow.IsEnabled = false;
+        RefreshUndo();
+        SortStatus.Text = Lang.T("Checking desktop items…");
+        try { SortStatus.Text = await organizer.RunAsync(CopyRules()); }
+        finally { SortNow.IsEnabled = true; RefreshUndo(); }
+    }
+
+    private void UndoSort_Click(object sender, RoutedEventArgs e)
+    {
+        ResetPreview();
+        var count = CurrentApp.AutoOrganizer?.Undo() ?? 0;
+        SortStatus.Text = Lang.F("Returned {0} item(s) to Desktop. Switch unchanged.", count);
+        RefreshUndo();
     }
 
     private bool ValidRules() => _draft.Count > 0 && _draft.All(r =>
@@ -136,32 +196,25 @@ public partial class SettingsWindow
         if (revision != _revision || !ValidRules())
             return;
         _preview = matches;
-        RuleMessage.Text = Lang.F("{0} matching desktop item(s). By default, only future arrivals will be sorted.", matches.Count);
+        RuleMessage.Text = Lang.F("Preview: {0} matching item(s).", matches.Count);
         RuleResults.Text = string.Join(Environment.NewLine, matches.Select(m =>
             $"{Path.GetFileName(m.Path)}  →  {manager.GetPaddock(m.TargetId)?.Title}"));
-        IncludePreview.Visibility = matches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        RuleConfirmation.Visibility = Visibility.Visible;
-        EnableRules.BringIntoView();
+        RuleConfirmation.Visibility = matches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        RuleMessage.BringIntoView();
     }
 
-    private void EnableRules_Click(object sender, RoutedEventArgs e)
+    private void ApplyPreview_Click(object sender, RoutedEventArgs e)
     {
-        if (_preview is null || !ValidRules())
-        {
-            ResetPreview();
-            RuleMessage.Text = Lang.T("The pads changed. Reopen settings and preview again.");
-            return;
-        }
-        var app = CurrentApp;
-        app.Host?.SyncDesktopPad(announce: false);
-        var settings = app.Settings.Settings;
-        settings.AutoSortRules = CopyRules();
-        settings.AutoSortEnabled = true;
-        var count = IncludePreview.IsChecked == true ? DesktopRules.Apply(app.PaddockManager, _preview) : 0;
-        app.Settings.Save();
+        if (_preview is null || !ValidateDraft()) return;
+        var count = DesktopRules.Apply(CurrentApp.PaddockManager, _preview);
         if (count > 0)
-            app.Host?.RefreshAll();
-        LoadRules();
-        RuleMessage.Text = Lang.F("Rules enabled. Sorted {0} existing item(s).", count);
+        {
+            CurrentApp.Host?.RefreshAll();
+            CurrentApp.Host?.SyncDesktopPad(false, preserveBounds: true);
+        }
+        ResetPreview();
+        SortStatus.Text = Lang.F("Sorted {0} item(s) into existing pads.", count);
+        RefreshUndo();
+        SortStatus.BringIntoView();
     }
 }

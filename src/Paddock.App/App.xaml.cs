@@ -407,6 +407,7 @@ public partial class App : Application
         menu.Items.Add(T("New Pad"), Helpers.TrayMenuIcons.NewPad(iconSize), (_, _) => CreateNewPaddock());
         menu.Items.Add(Pins.TrayMenu());
         menu.Items.Add(T("Auto Organize"), Helpers.TrayMenuIcons.AutoOrganize(iconSize), (_, _) => RunAutoOrganize());
+        var undoSort = menu.Items.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
         menu.Items.Add(T("Arrange Pads"), Helpers.TrayMenuIcons.ArrangePads(iconSize), (_, _) => AutoOrganizer?.ArrangePads());
         menu.Items.Add(BuildConfigMenu(iconSize));
         menu.Items.Add(BuildPadStyleMenu(iconSize));
@@ -418,6 +419,7 @@ public partial class App : Application
         menu.Opening += (_, _) =>
         {
             var hidden = Host?.HiddenPadCount ?? 0;
+            undoSort.Enabled = DesktopRules.UndoCount(PaddockManager) > 0;
             showHidden.Visible = hidden > 0;
             showHidden.Text = F("Show Hidden Pads ({0})", hidden);
         };
@@ -508,7 +510,6 @@ public partial class App : Application
             return null;
         }
 
-        AutoOrganizer?.Accept();
         _settingsWindow?.Close();
 
         int? missing;
@@ -737,7 +738,11 @@ public partial class App : Application
     /// <summary>Menu and hotkey: bring back pads hidden with ×. Does nothing when none are hidden.</summary>
     private void ShowHiddenPads() => Host?.ShowHiddenPads();
 
-    internal void RunAutoOrganize() => _ = AutoOrganizer?.RunAsync();
+    internal async void RunAutoOrganize()
+    {
+        if (AutoOrganizer is { } organizer)
+            Views.DigitalDialog.Inform("Auto Organize", await organizer.RunAsync());
+    }
 
     private void TogglePaddocks() => Host?.ToggleQuickHide();
 

@@ -86,9 +86,44 @@ public static class DesktopRules
             if (manager.GetPaddock(match.TargetId) is { IsDesktop: false, Hidden: false }
                 && desktop.Icons.Any(i => string.Equals(i.DesktopPath, match.Path, StringComparison.OrdinalIgnoreCase))
                 && !manager.IsInAnyPad(match.Path)
-                && manager.AddIconToPaddock(match.TargetId, match.Path) is not null)
+                && manager.AddIconToPaddock(match.TargetId, match.Path) is { } added)
+            {
+                if (count == 0)
+                {
+                    // A no-op must never destroy the last useful undo.
+                    foreach (var pad in manager.GetPaddocks())
+                    {
+                        foreach (var item in pad.Icons) item.InLastSort = false;
+                        foreach (var missing in pad.MissingIcons ?? []) missing.Entry.InLastSort = false;
+                    }
+                }
+                added.InLastSort = true;
                 count++;
+            }
         }
+        if (count > 0) manager.SaveLayout();
+        return count;
+    }
+
+    public static int UndoCount(PaddockManager manager) => manager.GetPaddocks()
+        .Where(p => !p.IsDesktop).Sum(p => p.Icons.Count(i => i.InLastSort));
+
+    public static int Undo(PaddockManager manager)
+    {
+        if (manager.GetDesktopPad() is not { } desktop) return 0;
+        using var batch = manager.DeferSave();
+        var count = 0;
+        foreach (var pad in manager.GetPaddocks().Where(p => !p.IsDesktop))
+        {
+            foreach (var entry in pad.Icons.Where(i => i.InLastSort).ToArray())
+            {
+                entry.InLastSort = false;
+                pad.Icons.Remove(entry);
+                desktop.Icons.Add(entry);
+                count++;
+            }
+        }
+        if (count > 0) manager.SaveLayout();
         return count;
     }
 }

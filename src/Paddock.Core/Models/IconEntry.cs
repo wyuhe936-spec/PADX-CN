@@ -16,6 +16,9 @@ public class IconEntry
     /// </summary>
     public bool Managed { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool InLastSort { get; set; }
+
     public GridPosition GridPosition { get; set; } = new();
 }
 
