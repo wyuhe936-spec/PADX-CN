@@ -304,13 +304,29 @@ public class PaddockViewModel : INotifyPropertyChanged
         ? HorizontalAlignment.Left
         : PadVisuals.Align(Appearance.TitleAlignment);
 
-    public double IconSize => Appearance.IconSize;
+    public bool ListView
+    {
+        get => _model.ListView;
+        set
+        {
+            if (_model.ListView == value) return;
+            _model.ListView = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IconSize));
+            OnPropertyChanged(nameof(IconCellWidth));
+            OnPropertyChanged(nameof(IconCellHeight));
+            OnPropertyChanged(nameof(IconLabelVisibility));
+            _manager.SaveLayout();
+        }
+    }
 
-    public double IconCellWidth => Appearance.IconSize + 32;
+    public double IconSize => ListView ? Math.Clamp(Appearance.IconSize / 2, 18, 26) : Appearance.IconSize;
 
-    public double IconCellHeight => Appearance.ShowIconLabels ? Appearance.IconSize + 40 : Appearance.IconSize + 14;
+    public double IconCellWidth => ListView ? double.NaN : Appearance.IconSize + 32;
 
-    public Visibility IconLabelVisibility => Appearance.ShowIconLabels ? Visibility.Visible : Visibility.Collapsed;
+    public double IconCellHeight => ListView ? IconSize + 10 : Appearance.ShowIconLabels ? Appearance.IconSize + 40 : Appearance.IconSize + 14;
+
+    public Visibility IconLabelVisibility => ListView || Appearance.ShowIconLabels ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>The desktop-style shadow under icon labels, or null for none.</summary>
     public System.Windows.Media.Effects.Effect? IconLabelEffect

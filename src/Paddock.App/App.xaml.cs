@@ -72,6 +72,7 @@ public partial class App : Application
     /// <summary>Owns the live paddock windows.</summary>
     internal PaddockHost? Host { get; private set; }
     internal WindowPins Pins { get; private set; } = null!;
+    internal ExitDiagnostics? ExitLog { get; private set; }
 
     /// <summary>
     /// Moves what older versions put in Desktop\.Paddock back onto the desktop
@@ -144,6 +145,12 @@ public partial class App : Application
             return;
         }
 
+        ExitLog = new ExitDiagnostics(Path.Combine(AppPaths.DataFolder, "exit-session.txt"), Log.Info);
+        ExitLog.Start(typeof(App).Assembly.GetCustomAttributes(false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "?");
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => ExitLog.ProcessExit(Environment.ExitCode);
+        Dispatcher.ShutdownStarted += (_, _) => ExitLog.Record("Dispatcher shutdown started");
+
         // Services
         Settings = new SettingsService();
         DesktopIconService = new DesktopIconService();
@@ -164,7 +171,11 @@ public partial class App : Application
         _ = Task.Run(() => StartupManager.SetStartupEnabled(startWithWindows));
 
         // Save layout when Windows is shutting down or the user logs off
-        SessionEnding += (_, _) => PaddockManager.SaveLayout();
+        SessionEnding += (_, args) =>
+        {
+            ExitLog.Record($"WPF SessionEnding reason={args.ReasonSessionEnding} cancel={args.Cancel}");
+            PaddockManager.SaveLayout();
+        };
 
         Pins = new WindowPins(this);
         InitializeTrayIcon();
@@ -318,12 +329,14 @@ public partial class App : Application
     {
         DispatcherUnhandledException += (_, args) =>
         {
+            ExitLog?.Record($"UI exception handled type={args.Exception.GetType().Name}");
             Log.Error("Unhandled exception on the UI thread.", args.Exception);
             args.Handled = true;
         };
 
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
+            ExitLog?.Record($"UnhandledException terminating={args.IsTerminating}");
             if (args.ExceptionObject is Exception exception)
                 Log.Error("Unhandled exception (terminating).", exception);
             else
@@ -806,6 +819,7 @@ public partial class App : Application
     /// </summary>
     internal void Restart()
     {
+        ExitLog?.Request("settings-restart");
         PaddockManager.SaveLayout();
 
         if (_instanceMutex is not null)
@@ -829,6 +843,7 @@ public partial class App : Application
 
     private void ExitApplication()
     {
+        ExitLog?.Request("tray-exit");
         PaddockManager.SaveLayout();
         Shutdown();
     }
@@ -881,6 +896,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ExitLog?.BeginExit(e.ApplicationExitCode);
         Pins?.Dispose();
         PaddockManager?.SaveLayout();
 
@@ -897,15 +913,6 @@ public partial class App : Application
         DesktopIconService?.Dispose();
         IconExtractor?.Dispose();
 
-        if (_instanceMutex is not null)
-        {
-            _instanceMutex.ReleaseMutex();
-            _instanceMutex.Dispose();
-            _instanceMutex = null;
-        }
-
-        Log.Info("padx exited.");
-
         if (_trayIcon is not null)
         {
             _trayIcon.Visible = false;
@@ -913,5 +920,13 @@ public partial class App : Application
         }
 
         base.OnExit(e);
+        ExitLog?.Complete(e.ApplicationExitCode);
+        Log.Info($"padx exited. pid={Environment.ProcessId} main={ExitLog is not null}");
+        if (_instanceMutex is not null)
+        {
+            _instanceMutex.ReleaseMutex();
+            _instanceMutex.Dispose();
+            _instanceMutex = null;
+        }
     }
 }

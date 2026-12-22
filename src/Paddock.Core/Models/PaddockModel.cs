@@ -28,6 +28,7 @@ public class PaddockModel
     public bool IsDesktop { get; set; }
     public SortField SortBy { get; set; } = SortField.Name;
     public bool SortAscending { get; set; } = true;
+    public bool ListView { get; set; }
 }
 
 public sealed record MissingIcon(IconEntry Entry, int Index);

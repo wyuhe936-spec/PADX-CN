@@ -314,6 +314,8 @@ public partial class PaddockWindow : Window
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (msg is 0x10 or 0x11 or 0x16 or 0x112)
+            (Application.Current as App)?.ExitLog?.WindowMessage(msg, wParam, lParam);
         if (msg == ShellHookService.WindowPosChangingMessage && _raised == 0)
         {
             // Let the message continue with a corrected z-order rather than

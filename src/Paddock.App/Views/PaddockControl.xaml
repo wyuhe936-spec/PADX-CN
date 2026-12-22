@@ -116,6 +116,11 @@
     <!-- Context menu for paddock management -->
     <UserControl.ContextMenu>
         <ContextMenu Opened="ContextMenu_Opened">
+            <MenuItem Header="Pad view">
+                <MenuItem x:Name="GridViewItem" Header="Icon grid" Click="ChangeView" IsCheckable="True" />
+                <MenuItem x:Name="ListViewItem" Header="Item list" Click="ChangeView" IsCheckable="True" />
+            </MenuItem>
+            <Separator />
             <MenuItem Header="Select all icons" InputGestureText="Ctrl+A" Click="ContextMenu_SelectAll" />
             <MenuItem x:Name="MoveSelectionItem" Header="Move selected icons" />
             <MenuItem x:Name="PinAppItem" Header="Pin application window" SubmenuOpened="PinApp_Opened">
@@ -201,11 +206,20 @@
                           HorizontalScrollBarVisibility="Disabled"
                           Background="Transparent">
                 <ItemsControl x:Name="IconItems" ItemsSource="{Binding Icons}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Setter Property="ItemsPanel">
+                                <Setter.Value><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ListView}" Value="True">
+                                    <Setter Property="ItemsPanel">
+                                        <Setter.Value><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Width="{Binding DataContext.IconCellWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -250,16 +264,16 @@
                                     </Style>
                                 </Border.Style>
 
-                                <StackPanel>
-                                    <Image Source="{Binding IconImage}"
+                                <DockPanel>
+                                    <Image x:Name="ItemImage" DockPanel.Dock="Top" Source="{Binding IconImage}"
                                            Width="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                            Height="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                            HorizontalAlignment="Center"
                                            Margin="0,7,0,4"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
 
-                                    <Grid>
-                                        <TextBlock Text="{Binding DisplayName}"
+                                    <Grid x:Name="ItemLabel">
+                                        <TextBlock x:Name="ItemName" Text="{Binding DisplayName}"
                                                    Foreground="{Binding DataContext.IconTextBrush, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                    Effect="{Binding DataContext.IconLabelEffect, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                    FontFamily="Segoe UI Variable, Segoe UI"
@@ -289,8 +303,22 @@
                                                  KeyDown="IconRenameBox_KeyDown"
                                                  LostKeyboardFocus="IconRenameBox_LostKeyboardFocus" />
                                     </Grid>
-                                </StackPanel>
+                                </DockPanel>
                             </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding DataContext.ListView, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
+                                    <Setter TargetName="ItemImage" Property="DockPanel.Dock" Value="Left" />
+                                    <Setter TargetName="ItemImage" Property="Margin" Value="6,0,9,0" />
+                                    <Setter TargetName="ItemLabel" Property="VerticalAlignment" Value="Center" />
+                                    <Setter TargetName="ItemLabel" Property="Margin" Value="0,0,6,0" />
+                                    <Setter TargetName="ItemName" Property="Text" Value="{Binding ListName}" />
+                                    <Setter TargetName="ItemName" Property="FontSize" Value="13" />
+                                    <Setter TargetName="ItemName" Property="LineHeight" Value="19" />
+                                    <Setter TargetName="ItemName" Property="TextAlignment" Value="Left" />
+                                    <Setter TargetName="ItemName" Property="TextWrapping" Value="NoWrap" />
+                                    <Setter TargetName="IconRenameBox" Property="FontSize" Value="13" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

@@ -71,7 +71,7 @@ public partial class PaddockControl
         }
 
         var index = current is null ? -1 : icons.IndexOf(current);
-        var columns = Math.Max(1, (int)(IconScroll.ViewportWidth / (ViewModel.IconCellWidth + 4)));
+        var columns = ViewModel.ListView ? 1 : Math.Max(1, (int)(IconScroll.ViewportWidth / (ViewModel.IconCellWidth + 4)));
         var rows = Math.Max(1, (int)(IconScroll.ViewportHeight / (ViewModel.IconCellHeight + 4)));
         var next = key switch
         {

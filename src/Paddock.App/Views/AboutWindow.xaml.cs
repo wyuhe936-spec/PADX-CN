@@ -89,6 +89,7 @@ public partial class AboutWindow : Window
         if (await Services.Updater.DownloadAndRunAsync(_latest, progress))
         {
             // The installer closes and replaces padx; leave the way clear.
+            ((App)Application.Current).ExitLog?.Request("installer-update");
             Application.Current.Shutdown();
             return;
         }

@@ -122,6 +122,7 @@ public class PaddockManager
             IsDesktop = snapshot.IsDesktop,
             SortBy = snapshot.SortBy,
             SortAscending = snapshot.SortAscending,
+            ListView = snapshot.ListView,
             MissingIcons = snapshot.MissingIcons?.ToList(),
         };
 

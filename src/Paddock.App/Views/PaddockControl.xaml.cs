@@ -166,6 +166,8 @@ public partial class PaddockControl : UserControl
     /// <summary>Ticks the pad's current colour each time the menu opens.</summary>
     private void ContextMenu_Opened(object sender, RoutedEventArgs e)
     {
+        GridViewItem.IsChecked = !ViewModel.ListView;
+        ListViewItem.IsChecked = ViewModel.ListView;
         var current = ViewModel.CustomColor;
         UndoIconMoveItem.IsEnabled = CurrentApp.PaddockManager.CanUndoIconMove;
         FillMoveTargets(MoveSelectionItem, SelectedPaths());
@@ -1457,6 +1459,17 @@ public partial class PaddockControl : UserControl
 
     private void TitleVisibility_Hidden(object sender, RoutedEventArgs e)
         => ViewModel.TitleVisibility = TitleVisibility.Hidden;
+
+    private void ChangeView(object sender, RoutedEventArgs e)
+    {
+        var selected = ViewModel.Icons.FirstOrDefault(i => i.HasKeyboardCursor || i.IsSelected);
+        ViewModel.ListView = sender == ListViewItem;
+        IconScroll.ScrollToTop();
+        if (selected is not null)
+            Dispatcher.InvokeAsync(() =>
+                (IconItems.ItemContainerGenerator.ContainerFromItem(selected) as FrameworkElement)?.BringIntoView(),
+                DispatcherPriority.Loaded);
+    }
 
     private void Sort_Name(object sender, RoutedEventArgs e) => ViewModel.SortBy = SortField.Name;
 

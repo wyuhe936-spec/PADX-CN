@@ -31,6 +31,8 @@ public class IconViewModel : INotifyPropertyChanged
             : Path.GetFileNameWithoutExtension(entry.DesktopPath);
 
         ToolTipText = $"{Path.GetFileName(entry.DesktopPath)}\n{entry.DesktopPath}";
+        ListName = Path.GetExtension(entry.DesktopPath).ToLowerInvariant() is ".lnk" or ".url" or ".website"
+            ? DisplayName : Path.GetFileName(entry.DesktopPath);
 
         BeginLoadIcon(iconExtractor);
     }
@@ -40,6 +42,7 @@ public class IconViewModel : INotifyPropertyChanged
     /// does it, but a folder called "My.Stuff" keeps its whole name.
     /// </summary>
     public string DisplayName { get; }
+    public string ListName { get; }
 
     public string FullPath => _entry.DesktopPath;
 
