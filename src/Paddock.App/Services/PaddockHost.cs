@@ -26,6 +26,7 @@ internal sealed class PaddockHost : IDisposable
     private readonly App _app;
     private readonly List<PaddockWindow> _windows = new();
     private readonly DispatcherTimer _zOrderTimer;
+    private readonly DispatcherTimer _displayTimer = new() { Interval = TimeSpan.FromSeconds(6) };
     private readonly DesktopArrivals _arrivals = new();
     private readonly DispatcherTimer _recoveryTimer = new() { Interval = TimeSpan.FromSeconds(15) };
 
@@ -35,6 +36,14 @@ internal sealed class PaddockHost : IDisposable
     internal PaddockHost(App app)
     {
         _app = app;
+        _displayTimer.Tick += (_, _) =>
+        {
+            _displayTimer.Stop();
+            if (_disposed) return;
+            ScreenHelper.Invalidate();
+            FitPadsToScreens();
+            PinAllToDesktop();
+        };
         _recoveryTimer.Tick += RecoverMissing;
 
         _zOrderTimer = new DispatcherTimer { Interval = ZOrderInterval };
@@ -66,6 +75,7 @@ internal sealed class PaddockHost : IDisposable
     {
         // A config from before the Desktop pad has none; it gets one.
         EnsureDesktopPad();
+        SelectDisplayLayout();
         SyncDesktopPad(announce: false);
 
         foreach (var model in _app.PaddockManager.GetPaddocks().ToList())
@@ -173,6 +183,7 @@ internal sealed class PaddockHost : IDisposable
             width: screenArea.Width,
             height: screenArea.Height);
 
+        model.DisplayKey = ScreenHelper.DisplayKey();
         _app.LayoutEngine.ClampToBounds(model, ScreenHelper.GetWorkAreaFor(model));
         _app.PaddockManager.SaveLayout();
 
@@ -482,6 +493,7 @@ internal sealed class PaddockHost : IDisposable
             return;
 
         _disposed = true;
+        _displayTimer.Stop();
         _recoveryTimer.Stop();
         _zOrderTimer.Stop();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -498,6 +510,7 @@ internal sealed class PaddockHost : IDisposable
 
     private PaddockWindow CreateWindow(PaddockModel model, bool show = true)
     {
+        model.DisplayKey ??= ScreenHelper.DisplayKey();
         var viewModel = new PaddockViewModel(model, _app.PaddockManager, () => _app.Settings.Settings.Appearance);
         var window = new PaddockWindow(viewModel, _app.ShellHookService);
 
@@ -538,6 +551,7 @@ internal sealed class PaddockHost : IDisposable
     /// </summary>
     private void ClampAllToMonitors()
     {
+        SelectDisplayLayout();
         var models = _app.PaddockManager.GetPaddocks();
         if (models.Count == 0)
             return;
@@ -604,19 +618,29 @@ internal sealed class PaddockHost : IDisposable
         }
     }
 
+    private void SelectDisplayLayout()
+    {
+        var key = ScreenHelper.DisplayKey();
+        var changed = false;
+        foreach (var pad in _app.PaddockManager.GetPaddocks())
+            changed |= DisplayLayouts.Switch(pad, key);
+        if (!changed) return;
+        _app.PaddockManager.SaveLayout();
+        Log.Info($"Selected display layout: {key}");
+    }
+
     private void OnDisplaySettingsChanged(object? sender, EventArgs e)
     {
         _app.Dispatcher.InvokeAsync(() =>
         {
+            if (_disposed) return;
+            _displayTimer.Stop();
             ScreenHelper.Invalidate();
-            ClampAllToMonitors();
-
-            foreach (var window in _windows)
-            {
-                window.ApplyModelBounds();
-            }
-
-            PinAllToDesktop();
+            // Restore known coordinates immediately, but delay any destructive fitting
+            // while a remote client negotiates temporary modes and work areas.
+            SelectDisplayLayout();
+            foreach (var window in _windows) window.ApplyModelBounds();
+            _displayTimer.Start();
         });
     }
 
@@ -823,7 +847,7 @@ internal sealed class PaddockHost : IDisposable
             return;
 
         // Coming into view, or more to show: make it fit what it holds.
-        if (!preserveBounds && !model.Locked && (wasEmpty || !window.IsVisible || arrived.Count > 0))
+        if (!_displayTimer.IsEnabled && !preserveBounds && !model.Locked && (wasEmpty || !window.IsVisible || arrived.Count > 0))
             FitDesktopPad(model, window, grow: !wasEmpty && window.IsVisible);
 
         if (!window.IsVisible)

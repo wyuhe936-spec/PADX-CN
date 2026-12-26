@@ -124,6 +124,18 @@ internal static class ScreenHelper
         return $"{bounds.Width}x{bounds.Height}";
     }
 
+    // Device names and enumeration order can change when a remote session reconnects.
+    // Exclude the taskbar and search strip, whose work areas fluctuate during a switch.
+    internal static string DisplayKey()
+    {
+        var screens = Screen.AllScreens;
+        if (screens.Length == 0) return "";
+        var geometry = screens.Select(s => s.Bounds)
+            .Select(b => FormattableString.Invariant($"{b.X},{b.Y},{b.Width},{b.Height}"))
+            .Order(StringComparer.Ordinal);
+        return FormattableString.Invariant($"{DipScale:0.00}|") + string.Join("|", geometry);
+    }
+
     /// <summary>Current mouse position in DIPs, valid across all monitors.</summary>
     internal static Point GetCursorPosition()
     {

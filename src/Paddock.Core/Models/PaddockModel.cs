@@ -9,6 +9,9 @@ public class PaddockModel
     public double Y { get; set; }
     public double Width { get; set; } = 300;
     public double Height { get; set; } = 250;
+    // X/Y/Width/Height are always the live placement. Only inactive screens need a copy.
+    public string? DisplayKey { get; set; }
+    public Dictionary<string, PadPlacement>? OtherDisplays { get; set; }
     public PaddockStyle Style { get; set; } = new();
     public List<IconEntry> Icons { get; set; } = new();
     // Keep the original slot while a path is missing, even across restarts.
@@ -32,6 +35,8 @@ public class PaddockModel
 }
 
 public sealed record MissingIcon(IconEntry Entry, int Index);
+
+public sealed record PadPlacement(double X, double Y, double Width, double Height);
 
 public enum TitleVisibility
 {
