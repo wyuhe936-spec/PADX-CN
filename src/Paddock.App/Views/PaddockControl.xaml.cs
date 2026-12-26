@@ -95,6 +95,8 @@ public partial class PaddockControl : UserControl
             _lastClickAt = 0;
         };
         BuildColorMenu();
+        BuildVisualOptions(SizeOptions, true, [null, 32, 40, 48, 56, 64, 72]);
+        BuildVisualOptions(OpacityOptions, false, [null, .15, .30, .45, .60, .75, .90, 1]);
     }
 
     /// <summary>
@@ -124,6 +126,19 @@ public partial class PaddockControl : UserControl
     }
 
     /// <summary>Glass materials first, then "Default", then one swatch item per palette colour.</summary>
+    private void History_Click(object sender, RoutedEventArgs e) => new HistoryWindow(CurrentApp).ShowDialog();
+
+    private void BuildVisualOptions(MenuItem menu, bool size, double?[] options)
+    {
+        foreach (var value in options)
+        {
+            var item = new MenuItem { Header = value == null ? "跟随全局设置" : size ? $"{value} px" : $"{value:P0}" };
+            item.Click += (_, _) => ViewModel.SetVisualOverride(size, value);
+            menu.SubmenuOpened += (_, _) => item.IsChecked = value == (size ? ViewModel.CustomSize : ViewModel.CustomOpacity);
+            menu.Items.Add(item);
+        }
+    }
+
     private void BuildColorMenu()
     {
         foreach (var colour in PadPalette.Materials)
@@ -732,6 +747,7 @@ public partial class PaddockControl : UserControl
                 _ => e.Key,
             };
             var modifiers = Keyboard.Modifiers;
+            if (key == Key.Space && e.IsRepeat) { e.Handled = true; return; }
             if (TypeAheadChar(key, modifiers) is { } typed)
             {
                 TypeAhead(typed);

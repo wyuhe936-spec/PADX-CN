@@ -132,6 +132,9 @@
             <MenuItem Header="Rename" Click="ContextMenu_Rename" />
             <!-- Filled in code-behind from PadPalette -->
             <MenuItem x:Name="ColorMenu" Header="Color" />
+            <MenuItem x:Name="SizeOptions" Header="分区图标大小" />
+            <MenuItem x:Name="OpacityOptions" Header="分区背景不透明度" />
+            <MenuItem Header="布局历史…" Click="History_Click" />
             <MenuItem Header="Fill from Desktop" Visibility="{Binding NotDesktopVisibility}">
                 <MenuItem Header="All items" Tag="All" Click="ContextMenu_FillFromDesktop" />
                 <Separator />
@@ -225,7 +228,7 @@
                             <Border Width="{Binding DataContext.IconCellWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     Height="{Binding DataContext.IconCellHeight, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     Margin="2"
-                                    CornerRadius="3"
+                                    CornerRadius="8"
                                     MouseLeftButtonDown="Icon_MouseLeftButtonDown"
                                     MouseLeftButtonUp="Icon_MouseLeftButtonUp"
                                     MouseRightButtonUp="Icon_RightClick"
@@ -239,13 +242,13 @@
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="Transparent" />
                                         <Setter Property="BorderBrush" Value="Transparent" />
-                                        <Setter Property="BorderThickness" Value="1.5" />
+                                        <Setter Property="BorderThickness" Value="1" />
                                         <Style.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter Property="Background" Value="{DynamicResource PaddockIconHover}" />
                                             </Trigger>
                                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="Background" Value="#44649CFF" />
+                                                <Setter Property="Background" Value="#384FADDD" />
                                                 <Setter Property="BorderBrush" Value="{StaticResource D.Accent}" />
                                             </DataTrigger>
                                             <MultiDataTrigger>
@@ -395,7 +398,7 @@
                     <Grid>
                         <TextBlock x:Name="TitleText" Text="{Binding TitleDisplay}"
                                    Foreground="{Binding TitleTextBrush}" FontFamily="{Binding TitleFontFamily}"
-                                   FontSize="{Binding TitleFontSize}" FontWeight="Medium"
+                                   FontSize="{Binding TitleFontSize}" FontWeight="SemiBold"
                                    HorizontalAlignment="{Binding TitleHorizontalAlignment}" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
                         <TextBox x:Name="RenameBox" Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
@@ -404,6 +407,15 @@
                     </Grid>
                 </DockPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,5,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Opacity" Value="0"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Opacity" Value="1"/></Trigger>
+                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=Root}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <Button x:Name="RollUpButton" Style="{StaticResource TitleButton}" Click="RollUpButton_Click"
                             ToolTip="{Binding RollUpAction}" AutomationProperties.Name="{Binding RollUpAction}">
                         <Path Data="M 1 7 L 6 2 L 11 7" StrokeThickness="1.5"

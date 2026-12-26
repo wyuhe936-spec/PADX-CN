@@ -85,7 +85,7 @@ public class PaddockViewModel : INotifyPropertyChanged
             _model.Title = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(TitleDisplay));
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
@@ -102,7 +102,7 @@ public class PaddockViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsTitleAlwaysVisible));
             OnPropertyChanged(nameof(IsTitleHoverVisible));
             OnPropertyChanged(nameof(IsTitleHidden));
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
@@ -142,7 +142,7 @@ public class PaddockViewModel : INotifyPropertyChanged
             _model.Locked = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(LockAction));
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
@@ -170,7 +170,7 @@ public class PaddockViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(DisplayWidth));
             OnPropertyChanged(nameof(DisplayHeight));
             OnPropertyChanged(nameof(EmptyHintVisibility));
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
@@ -189,7 +189,7 @@ public class PaddockViewModel : INotifyPropertyChanged
         {
             _model.ExcludeFromQuickHide = value;
             OnPropertyChanged();
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
@@ -230,7 +230,7 @@ public class PaddockViewModel : INotifyPropertyChanged
         : PadVisuals.Solid(Appearance.BorderColor, 1, Colors.Transparent);
 
     /// <summary>Glass always keeps at least a hairline: the lit edge is half the effect.</summary>
-    public Thickness BorderThickness => new(IsGlass ? Math.Max(1, Appearance.BorderThickness) : Appearance.BorderThickness);
+    public Thickness BorderThickness => new(Appearance.MinimalChrome ? (IsGlass ? 1 : 0) : IsGlass ? Math.Max(1, Appearance.BorderThickness) : Appearance.BorderThickness);
 
     // --- Glass ---
 
@@ -270,13 +270,13 @@ public class PaddockViewModel : INotifyPropertyChanged
     /// <summary>Radius of anything drawn just inside the edge.</summary>
     public CornerRadius InnerCornerRadius => new(Math.Max(0, CornerRadius.TopLeft - BorderThickness.Left));
 
-    public Visibility SheenVisibility => IsGlass && Appearance.GlassShine > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SheenVisibility => !Appearance.MinimalChrome && IsGlass && Appearance.GlassShine > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// The pad keeps its own corner radius in both states so folding it shut is
     /// a pure height change — no snap in the outline while it animates.
     /// </summary>
-    public CornerRadius CornerRadius => new(Appearance.CornerRadius);
+    public CornerRadius CornerRadius => new(IsRolledUp ? 18 : Appearance.MinimalChrome ? 12 : Appearance.CornerRadius);
 
     public Brush TitleBarBrush => _titleBarBrush ??=
         PadVisuals.Solid(Appearance.TitleBarColor, Appearance.TitleBarOpacity, Colors.Black);
@@ -316,15 +316,25 @@ public class PaddockViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IconCellWidth));
             OnPropertyChanged(nameof(IconCellHeight));
             OnPropertyChanged(nameof(IconLabelVisibility));
-            _manager.SaveLayout();
+            _manager.SavePlacement();
         }
     }
 
-    public double IconSize => ListView ? Math.Clamp(Appearance.IconSize / 2, 18, 26) : Appearance.IconSize;
+    public double? CustomSize => _model.Style.IconSize;
+    public double? CustomOpacity => _model.Style.Opacity;
+    public void SetVisualOverride(bool size, double? value)
+    {
+        if (size) _model.Style.IconSize = value;
+        else _model.Style.Opacity = value;
+        ApplyAppearance();
+        _manager.SavePlacement();
+    }
+    private double GridSize => CustomSize is double size ? Math.Clamp(size, 24, 96) : Appearance.IconSize;
+    public double IconSize => ListView ? Math.Clamp(GridSize / 2, 16, 36) : GridSize;
 
-    public double IconCellWidth => ListView ? double.NaN : Appearance.IconSize + 32;
+    public double IconCellWidth => ListView ? double.NaN : GridSize + 32;
 
-    public double IconCellHeight => ListView ? IconSize + 10 : Appearance.ShowIconLabels ? Appearance.IconSize + 40 : Appearance.IconSize + 14;
+    public double IconCellHeight => ListView ? IconSize + 10 : Appearance.ShowIconLabels ? GridSize + 40 : GridSize + 14;
 
     public Visibility IconLabelVisibility => ListView || Appearance.ShowIconLabels ? Visibility.Visible : Visibility.Collapsed;
 
@@ -348,7 +358,7 @@ public class PaddockViewModel : INotifyPropertyChanged
     public void SetColor(string? hex)
     {
         _model.Style.Color = PadVisuals.Normalize(hex);
-        _manager.SaveLayout();
+        _manager.SavePlacement();
 
         if (Appearance.PadStyle != PadStyleMode.Custom)
         {
@@ -554,7 +564,7 @@ public class PaddockViewModel : INotifyPropertyChanged
         _model.Y = y;
         OnPropertyChanged(nameof(X));
         OnPropertyChanged(nameof(Y));
-        _manager.SaveLayout();
+        _manager.SavePlacement();
     }
 
     public void UpdateSize(double width, double height)
@@ -566,7 +576,7 @@ public class PaddockViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(CollapsedCountVisibility));
         OnPropertyChanged(nameof(Height));
         OnPropertyChanged(nameof(DisplayHeight));
-        _manager.SaveLayout();
+        _manager.SavePlacement();
     }
 
     // --- Commands ---
@@ -609,8 +619,8 @@ public class PaddockViewModel : INotifyPropertyChanged
     }
 
     private Brush BuildBackgroundBrush() => IsGlass
-        ? PadVisuals.GlassFill(EffectiveColor, Appearance.GlassTint)
-        : PadVisuals.Solid(EffectiveColor, Appearance.PadOpacity, FallbackBackground);
+        ? PadVisuals.GlassFill(EffectiveColor, CustomOpacity ?? Appearance.GlassTint)
+        : PadVisuals.Solid(EffectiveColor, CustomOpacity ?? Appearance.PadOpacity, FallbackBackground);
 
     /// <summary>Forces the cached brushes to be rebuilt on next use.</summary>
     private void InvalidateBrushes()

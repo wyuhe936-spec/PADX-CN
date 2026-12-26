@@ -31,6 +31,13 @@ public partial class PaddockControl
             (Key.X, ModifierKeys.Control) => RunFileAction(() => CopySelection(true)),
             (Key.V, ModifierKeys.Control) or (Key.Insert, ModifierKeys.Shift) => RunFileAction(PasteSelection),
             (Key.F2, ModifierKeys.None) => RunFileAction(RenameSelected),
+            (Key.Space, ModifierKeys.None) => RunFileAction(() =>
+            {
+                if (CurrentKeyboardIcon() is { IsSelected: true } icon)
+                    QuickPreview.Open(icon.FullPath);
+                else if (SelectedPaths().FirstOrDefault() is { } path)
+                    QuickPreview.Open(path);
+            }),
             (Key.Enter, ModifierKeys.None) => RunFileAction(OpenSelected),
             (Key.Enter, ModifierKeys.Alt) => RunFileAction(ShowProperties),
             (Key.F10, ModifierKeys.Shift) or (Key.Apps, ModifierKeys.None) => RunFileAction(OpenKeyboardMenu),

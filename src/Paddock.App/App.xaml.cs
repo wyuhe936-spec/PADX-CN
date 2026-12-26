@@ -410,7 +410,31 @@ public partial class App : Application
         var undoSort = menu.Items.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
         menu.Items.Add(T("Arrange Pads"), Helpers.TrayMenuIcons.ArrangePads(iconSize), (_, _) => AutoOrganizer?.ArrangePads());
         menu.Items.Add(BuildConfigMenu(iconSize));
+        menu.Items.Add("布局历史…", null, (_, _) =>
+        {
+            if (Host is not null) new Views.HistoryWindow(this).ShowDialog();
+        });
         menu.Items.Add(BuildPadStyleMenu(iconSize));
+        var minimal = new System.Windows.Forms.ToolStripMenuItem("极简模式") { CheckOnClick = true };
+        minimal.Click += (_, _) =>
+        {
+            Settings.Settings.Appearance.MinimalChrome = minimal.Checked;
+            Settings.Save();
+            Host?.ApplyAppearance();
+        };
+        menu.Opening += (_, _) => minimal.Checked = Settings.Settings.Appearance.MinimalChrome;
+        menu.Items.Add(minimal);
+        var lockAll = new System.Windows.Forms.ToolStripMenuItem("锁定全部分区");
+        menu.Opening += (_, _) => lockAll.Text = Host?.Windows.All(w => w.ViewModel.IsLocked) == true
+            ? "解锁全部分区" : "锁定全部分区";
+        lockAll.Click += (_, _) =>
+        {
+            if (Host is not { } host) return;
+            bool value = !host.Windows.All(w => w.ViewModel.IsLocked);
+            using var batch = PaddockManager.DeferSave();
+            foreach (var window in host.Windows) window.ViewModel.IsLocked = value;
+        };
+        menu.Items.Add(lockAll);
 
         // Only there when something is hidden, and says how many.
         var showHidden = new System.Windows.Forms.ToolStripMenuItem(T("Show Hidden Pads"), Helpers.TrayMenuIcons.ShowHidden(iconSize));

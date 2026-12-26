@@ -24,6 +24,26 @@ internal sealed class PaddockHost : IDisposable
     private static readonly TimeSpan ZOrderInterval = TimeSpan.FromSeconds(3);
 
     private readonly App _app;
+    internal LayoutHistory History { get; } = new(System.IO.Path.Combine(AppPaths.DataFolder, "layout-history.json"));
+    private readonly DispatcherTimer _historyTimer = new() { Interval = TimeSpan.FromMilliseconds(850) };
+
+    private void ScheduleSnapshot()
+    {
+        _historyTimer.Stop();
+        _historyTimer.Start();
+    }
+
+    internal bool SaveSnapshot()
+    {
+        _historyTimer.Stop();
+        try
+        {
+            var pads = _app.PaddockManager.GetPaddocks();
+            History.Capture(pads, pads.FirstOrDefault()?.DisplayKey ?? ScreenHelper.DisplayKey());
+            return true;
+        }
+        catch (Exception ex) { Log.Warn($"Layout history: {ex.Message}"); return false; }
+    }
     private readonly List<PaddockWindow> _windows = new();
     private readonly DispatcherTimer _zOrderTimer;
     private readonly DispatcherTimer _displayTimer = new() { Interval = TimeSpan.FromSeconds(6) };
@@ -36,6 +56,7 @@ internal sealed class PaddockHost : IDisposable
     internal PaddockHost(App app)
     {
         _app = app;
+        _historyTimer.Tick += (_, _) => SaveSnapshot();
         _displayTimer.Tick += (_, _) =>
         {
             _displayTimer.Stop();
@@ -102,8 +123,10 @@ internal sealed class PaddockHost : IDisposable
     /// <summary>Restores the saved layout and starts watching the environment.</summary>
     internal void Start()
     {
+        try { History.Load(); }
+        catch (Exception ex) { Log.Warn($"Cannot load layout history: {ex.Message}"); }
+        SaveSnapshot();
         _app.PaddockManager.ReconcilePaddocks(checkMissing: false);
-        _recoveryTimer.Start();
         RecoverMissing(null, EventArgs.Empty);
         EnsureDesktopPad();
         SyncDesktopPad(announce: false);
@@ -116,6 +139,9 @@ internal sealed class PaddockHost : IDisposable
 
         // Whatever changes a pad's contents changes what is left for the Desktop pad.
         _app.PaddockManager.LayoutChanged += ScheduleDesktopSync;
+        _app.PaddockManager.LayoutChanged += ScheduleSnapshot;
+        _app.PaddockManager.PlacementChanged += ScheduleSnapshot;
+        SaveSnapshot();
 
         UpdateZOrderTimer();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -384,9 +410,8 @@ internal sealed class PaddockHost : IDisposable
         var manager = _app.PaddockManager;
         var paths = manager.GetPaddocks().SelectMany(p => p.MissingIcons ?? [])
             .Select(i => i.Entry.DesktopPath).ToList();
-        if (paths.Count == 0)
-            return;
         _recoveryTimer.Stop();
+        if (paths.Count == 0) return;
         try
         {
             var found = await Task.Run(() => paths.Where(IconStore.ItemExists).ToHashSet(StringComparer.OrdinalIgnoreCase));
@@ -395,7 +420,7 @@ internal sealed class PaddockHost : IDisposable
         }
         finally
         {
-            if (!_disposed)
+            if (!_disposed && manager.GetPaddocks().Any(p => p.MissingIcons is { Count: > 0 }))
                 _recoveryTimer.Start();
         }
     }
@@ -493,6 +518,11 @@ internal sealed class PaddockHost : IDisposable
             return;
 
         _disposed = true;
+        _app.PaddockManager.LayoutChanged -= ScheduleDesktopSync;
+        _app.PaddockManager.LayoutChanged -= ScheduleSnapshot;
+        _app.PaddockManager.PlacementChanged -= ScheduleSnapshot;
+        _desktopSyncTimer?.Stop();
+        if (_historyTimer.IsEnabled) SaveSnapshot();
         _displayTimer.Stop();
         _recoveryTimer.Stop();
         _zOrderTimer.Stop();
@@ -769,6 +799,8 @@ internal sealed class PaddockHost : IDisposable
     /// <summary>Several pad changes in a row cost one Desktop pad update.</summary>
     private void ScheduleDesktopSync()
     {
+        if (!_recoveryTimer.IsEnabled && _app.PaddockManager.GetPaddocks().Any(p => p.MissingIcons is { Count: > 0 }))
+            _recoveryTimer.Start();
         if (_desktopSyncTimer is null)
         {
             _desktopSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };

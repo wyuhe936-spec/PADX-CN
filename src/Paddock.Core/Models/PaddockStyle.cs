@@ -24,8 +24,7 @@ public static class PadMaterials
 }
 
 /// <summary>
-/// Per-pad styling. Deliberately just a colour: opacity, edges and the title bar
-/// are global (<see cref="PadAppearance"/>).
+/// Optional per-pad overrides.
 /// </summary>
 public class PaddockStyle
 {
@@ -34,6 +33,8 @@ public class PaddockStyle
     /// follow <see cref="PadAppearance.PadColor"/>.
     /// </summary>
     public string? Color { get; set; }
+    public double? IconSize { get; set; }
+    public double? Opacity { get; set; }
 
     /// <summary>The colour this pad is actually drawn with, after the all-pads style switch.</summary>
     public string EffectiveColor(PadAppearance appearance) => appearance.PadStyle switch

@@ -114,7 +114,9 @@ public class PaddockManager
             Y = snapshot.Y,
             Width = snapshot.Width,
             Height = snapshot.Height,
-            Style = new PaddockStyle { Color = snapshot.Style.Color },
+            Style = new PaddockStyle { Color = snapshot.Style.Color, IconSize = snapshot.Style.IconSize, Opacity = snapshot.Style.Opacity },
+            DisplayKey = snapshot.DisplayKey,
+            OtherDisplays = snapshot.OtherDisplays is null ? null : new(snapshot.OtherDisplays),
             Locked = snapshot.Locked,
             IsRolledUp = snapshot.IsRolledUp,
             ExcludeFromQuickHide = snapshot.ExcludeFromQuickHide,
@@ -509,6 +511,14 @@ public class PaddockManager
     /// listens: what is in no pad shows on it, around the pads.
     /// </summary>
     public event Action? LayoutChanged;
+
+    // Moving a window does not change the set of desktop files.
+    public event Action? PlacementChanged;
+    public void SavePlacement()
+    {
+        _settingsService.Save();
+        PlacementChanged?.Invoke();
+    }
 
     /// <summary>
     /// Batches the settings writes of a bulk operation into a single write.

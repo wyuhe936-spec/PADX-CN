@@ -1,12 +1,11 @@
 namespace Paddock.Core.Models;
 
 /// <summary>
-/// The look shared by every pad. Pads only override their colour
-/// (<see cref="PaddockStyle.Color"/>); everything else comes from here so the
-/// desktop stays visually consistent.
+/// Shared defaults for pad appearance.
 /// </summary>
 public class PadAppearance
 {
+    public bool MinimalChrome { get; set; }
     public const double MaxBorderThickness = 3;
 
     // --- Pad surface ---
