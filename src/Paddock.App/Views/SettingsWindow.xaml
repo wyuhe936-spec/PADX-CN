@@ -4,21 +4,78 @@
         xmlns:helpers="clr-namespace:Paddock.App.Helpers"
         xmlns:controls="clr-namespace:Paddock.App.Views.Controls"
         Title="padx Settings"
-        Width="600" Height="700"
+        Width="856" Height="714" MinWidth="770" MinHeight="490"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        ResizeMode="CanMinimize"
+        ResizeMode="CanResize"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
-        Background="{StaticResource D.Bg}"
+        Background="#101620"
         KeyDown="Window_KeyDown">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="44" ResizeBorderThickness="0"
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="5"
                       GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
+        <Style x:Key="S.Label" TargetType="TextBlock" BasedOn="{StaticResource D.Label}">
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style x:Key="S.Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#A6B3C5"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="S.Section" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#EDF3FA"/>
+            <Setter Property="Margin" Value="0,20,0,9"/>
+        </Style>
+        <Style x:Key="S.Row" TargetType="Border">
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Background" Value="#1B2330"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+        <Style x:Key="S.Tabs" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle"><Setter.Value>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="#B5C2D1"/>
+                    <Setter Property="Template"><Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="Tile" CornerRadius="8" Height="44" Margin="0,2" Background="Transparent">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="16,0,12,0" VerticalAlignment="Center"/>
+                                    <ContentPresenter ContentSource="Header" TextElement.FontSize="14"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#222E40"/></Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Tile" Property="Background" Value="#173949"/>
+                                    <Setter Property="Foreground" Value="#6EE2F8"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value></Setter>
+                </Style>
+            </Setter.Value></Setter>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="164" Background="#131C28" Padding="10,14">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
+
         <helpers:EqualsConverter x:Key="Eq" />
         <Style x:Key="RuleChoice" TargetType="ComboBox">
             <Setter Property="MinHeight" Value="27" />
@@ -84,7 +141,7 @@
         </Style>
 
         <!-- Fake wallpaper for the preview: colourful enough that blur and tint read clearly -->
-        <DrawingBrush x:Key="PreviewBackdrop" Stretch="None" AlignmentX="Left" AlignmentY="Top">
+        <DrawingBrush x:Key="PreviewBackdrop" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center">
             <DrawingBrush.Drawing>
                 <DrawingGroup>
                     <GeometryDrawing Geometry="M0,0 H552 V166 H0 Z">
@@ -133,7 +190,7 @@
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{StaticResource D.LineStrong}" BorderThickness="1">
+    <Border BorderBrush="{StaticResource D.LineStrong}" BorderThickness="1" Background="#101620">
         <DockPanel>
 
             <!-- ===== Title bar ===== -->
@@ -142,14 +199,14 @@
                     <Rectangle Width="8" Height="8" Fill="{StaticResource D.Accent}" Margin="0,0,10,0" />
                     <TextBlock Text="PADX" FontFamily="{StaticResource D.Mono}" FontSize="12"
                                FontWeight="SemiBold" Foreground="{StaticResource D.Text}" />
-                    <TextBlock Text="  // SETTINGS" FontFamily="{StaticResource D.Mono}" FontSize="12"
+                    <TextBlock Text="  设置" FontFamily="{StaticResource D.Mono}" FontSize="12"
                                Foreground="{StaticResource D.TextDim}" />
                 </StackPanel>
 
                 <TextBlock Text="{Binding Version, StringFormat=v{0}}" HorizontalAlignment="Right"
                            VerticalAlignment="Center" Margin="0,0,56,0"
-                           FontFamily="{StaticResource D.Mono}" FontSize="10"
-                           Foreground="{StaticResource D.TextFaint}" />
+                           FontFamily="{StaticResource D.Mono}" FontSize="12"
+                           Foreground="#A6B3C5" />
 
                 <Button Style="{StaticResource D.ChromeButton}" HorizontalAlignment="Right"
                         VerticalAlignment="Top" Margin="0,6,6,0" ToolTip="Close (Esc)"
@@ -165,22 +222,22 @@
                 <Grid>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="6" Height="6" Fill="{StaticResource D.Accent}" Margin="0,0,8,0" />
-                        <TextBlock Text="changes apply instantly" Style="{StaticResource D.Hint}" Margin="0" />
+                        <TextBlock Text="常规设置即时生效，归类规则请点击保存" Style="{StaticResource S.Hint}" Margin="0" />
                     </StackPanel>
-                    <TextBlock Text="esc to close" Style="{StaticResource D.Hint}" Margin="0"
+                    <TextBlock Text="esc to close" Style="{StaticResource S.Hint}" Margin="0"
                                HorizontalAlignment="Right" />
                 </Grid>
             </Border>
 
-            <TabControl Style="{StaticResource D.Tabs}">
+            <TabControl x:Name="Sections" Style="{StaticResource S.Tabs}" TabStripPlacement="Left">
 
                 <!-- ================= GENERAL ================= -->
-                <TabItem Header="01  GENERAL">
+                <TabItem Header="01  GENERAL" Tag="&#xE713;">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                         <StackPanel>
-                            <TextBlock Text="// LANGUAGE" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// LANGUAGE" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="AUTO"
@@ -193,26 +250,26 @@
                                                      IsChecked="{Binding Language, Converter={StaticResource Eq}, ConverterParameter=tr}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Language" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="Auto follows the Windows display language when available." Style="{StaticResource D.Hint}" TextWrapping="Wrap" MaxWidth="220" HorizontalAlignment="Left" />
+                                        <TextBlock Text="Language" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="Auto follows the Windows display language when available." Style="{StaticResource S.Hint}" TextWrapping="Wrap" MaxWidth="220" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// STARTUP" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// STARTUP" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                               VerticalAlignment="Center" IsChecked="{Binding StartWithWindows}" />
                                     <StackPanel>
-                                        <TextBlock Text="Start with Windows" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="launch padx when you sign in" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Start with Windows" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="launch padx when you sign in" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding ScreenDefault}" Style="{StaticResource D.Value}" Width="Auto"
@@ -220,37 +277,37 @@
                                         <Button Style="{StaticResource D.Button}" Content="CONFIGS" Click="ManageConfigs_Click" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Layout per screen" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="each main-screen resolution can have a ★ default config; it loads at startup and when the screen changes" Style="{StaticResource D.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left" />
+                                        <TextBlock Text="Layout per screen" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="each main-screen resolution can have a ★ default config; it loads at startup and when the screen changes" Style="{StaticResource S.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// BEHAVIOR" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// BEHAVIOR" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                               VerticalAlignment="Center" IsChecked="{Binding CtrlDragCreatesPad}" />
                                     <StackPanel>
-                                        <TextBlock Text="Ctrl + drag draws a pad" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="on empty desktop; on an icon, ctrl+drag still copies" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Ctrl + drag draws a pad" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="on empty desktop; on an icon, ctrl+drag still copies" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                               VerticalAlignment="Center" IsChecked="{Binding SnapEnabled}" />
                                     <StackPanel>
-                                        <TextBlock Text="Snap to edges" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="pads snap to screen edges and to each other" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Snap to edges" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="pads snap to screen edges and to each other" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="40"
@@ -258,13 +315,13 @@
                                         <TextBlock Style="{StaticResource D.Value}" Text="{Binding IntelligentSpacing, StringFormat={}{0:0}px}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Spacing" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="gap kept between pads and edges" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Spacing" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="gap kept between pads and edges" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="CLICK"
@@ -273,13 +330,13 @@
                                                      IsChecked="{Binding RollUpExpandMode, Converter={StaticResource Eq}, ConverterParameter=hover}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Rolled-up pads open on" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="double-click a title bar to roll a pad up" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Rolled-up pads open on" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="double-click a title bar to roll a pad up" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="CLICK"
@@ -288,98 +345,75 @@
                                                      IsChecked="{Binding IconOpenMode, Converter={StaticResource Eq}, ConverterParameter=double}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Open pad icons with" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="dragging an icon never opens it" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Open pad icons with" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="dragging an icon never opens it" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// DATA" Style="{StaticResource D.Section}" />
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource D.Button}"
-                                            VerticalAlignment="Center" Content="RESTORE" Click="RestoreAll_Click" />
-                                    <StackPanel>
-                                        <TextBlock Text="Restore all icons to desktop" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="removes every pad; their items show on the desktop again" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource D.Row}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource D.Button}"
-                                            VerticalAlignment="Center" Content="OPEN" Click="OpenFolder_Click" />
-                                    <StackPanel>
-                                        <TextBlock Text="Settings &amp; log folder" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="%LocalAppData%\padx" Style="{StaticResource D.Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
                 <!-- ================= SHORTCUTS ================= -->
-                <TabItem Header="02  SHORTCUTS">
+                <TabItem Header="02  SHORTCUTS" Tag="&#xE765;">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                         <StackPanel>
-                            <TextBlock Text="// GLOBAL KEYS" Style="{StaticResource D.Section}" />
-                            <TextBlock Style="{StaticResource D.Hint}" Margin="0,0,0,6"
+                            <TextBlock Text="// GLOBAL KEYS" Style="{StaticResource S.Section}" />
+                            <TextBlock Style="{StaticResource S.Hint}" Margin="0,0,0,6"
                                        Text="work from any app. click a field and press a combination — backspace clears it." />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding SearchHotkey}" />
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Search desktop" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="find anything in your pads or on the desktop as you type" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Search desktop" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="find anything in your pads or on the desktop as you type" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding ToggleHotkey}" />
-                                    <TextBlock Text="Show / hide pads" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Show / hide pads" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding NewPadHotkey}" />
-                                    <TextBlock Text="New pad" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="New pad" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding PinAppHotkey}" />
-                                    <TextBlock Text="Pin or release foreground app" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Pin or release foreground app" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding RollUpAllHotkey}" />
-                                    <TextBlock Text="Roll up / expand all pads" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Roll up / expand all pads" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding ShowHiddenHotkey}" />
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Show hidden pads" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="brings back pads put away with their ×" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Show hidden pads" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="brings back pads put away with their ×" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding SettingsHotkey}" />
-                                    <TextBlock Text="Open settings" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Open settings" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
 
@@ -387,77 +421,81 @@
                                        FontFamily="{StaticResource D.Mono}" FontSize="10" Margin="0,8,0,0"
                                        TextWrapping="Wrap" />
 
-                            <TextBlock Text="File shortcuts in a pad" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="File shortcuts in a pad" Style="{StaticResource S.Section}" />
                             <TextBlock Text="Ctrl+D or Delete: Recycle Bin · Shift+Delete: permanently delete · Ctrl+C / X / V: copy, cut and paste"
-                                       Style="{StaticResource D.Hint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                       Style="{StaticResource S.Hint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                             <TextBlock Text="Enter: open · F2: rename in place · Alt+Enter: properties · Shift+F10: context menu · Ctrl+Shift+N: new folder"
-                                       Style="{StaticResource D.Hint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                       Style="{StaticResource S.Hint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                             <TextBlock Text="Arrow keys, Home, End, Page Up and Page Down: navigate · Shift: extend selection · type letters or digits to jump to an item · Ctrl+A: select all · Ctrl+Z: undo moving icons"
-                                       Style="{StaticResource D.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
-                            <TextBlock Text="// MOUSE" Style="{StaticResource D.Section}" />
+                                       Style="{StaticResource S.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <Border Style="{StaticResource S.Row}"><DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="空格" Style="{StaticResource S.Label}"/>
+                                <TextBlock Text="预览文件或文件夹" Style="{StaticResource S.Label}"/>
+                            </DockPanel></Border>
+                            <TextBlock Text="// MOUSE" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="CTRL + DRAG DESKTOP" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Draw a new pad" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Draw a new pad" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="DOUBLE-CLICK TITLE" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Roll up / expand a pad" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Roll up / expand a pad" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="DRAG TITLE" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Move a pad" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Move a pad" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="DRAG BOTTOM-RIGHT" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Resize a pad" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Resize a pad" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="RIGHT-CLICK PAD" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Pad menu: color, sort, rename, delete" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Pad menu: color, sort, rename, delete" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="× ON PAD" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Hide a pad (contents stay in it)" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Hide a pad (contents stay in it)" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="DRAG ICON OUT" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Put an icon back on the desktop" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Put an icon back on the desktop" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Chip}">
                                         <TextBlock Text="DOUBLE-CLICK TRAY" Style="{StaticResource ChipText}" />
                                     </Border>
-                                    <TextBlock Text="Open settings" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Open settings" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
                         </StackPanel>
@@ -465,11 +503,11 @@
                 </TabItem>
 
                 <!-- ================= APPEARANCE ================= -->
-                <TabItem Header="03  APPEARANCE">
+                <TabItem Header="03  APPEARANCE" Tag="&#xE790;">
                     <DockPanel>
 
                         <!-- Live preview stays put while the options scroll -->
-                        <Border DockPanel.Dock="Top" Height="168" Margin="22,14,22,4"
+                        <Border DockPanel.Dock="Top" Height="168" Margin="22,14,22,4" CornerRadius="10"
                                 BorderBrush="{StaticResource D.Line}" BorderThickness="1">
                             <Border.Background>
                                 <StaticResource ResourceKey="PreviewBackdrop" />
@@ -543,9 +581,9 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                             <StackPanel>
 
-                                <TextBlock Text="// PAD" Style="{StaticResource D.Section}" />
+                                <TextBlock Text="// PAD" Style="{StaticResource S.Section}" />
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="CUSTOM"
@@ -556,24 +594,24 @@
                                                          IsChecked="{Binding PadStyle, Converter={StaticResource Eq}, ConverterParameter=Glass}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="All pads" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="custom keeps each pad's own color" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="All pads" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="custom keeps each pad's own color" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <controls:ColorField DockPanel.Dock="Right" VerticalAlignment="Center"
                                                              AllowMaterials="True" Color="{Binding PadColor}" />
                                         <StackPanel>
-                                            <TextBlock Text="Default color" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="right-click a pad → color to give it its own" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Default color" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="right-click a pad → color to give it its own" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="1"
@@ -581,24 +619,24 @@
                                             <TextBlock Style="{StaticResource D.Value}" Text="{Binding PadOpacity, StringFormat={}{0:P0}}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Opacity" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="icons always stay fully visible" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Opacity" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="icons always stay fully visible" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="16"
                                                     Value="{Binding CornerRadius}" />
                                             <TextBlock Style="{StaticResource D.Value}" Text="{Binding CornerRadius, StringFormat={}{0:0}px}" />
                                         </StackPanel>
-                                        <TextBlock Text="Corner radius" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Corner radius" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="OFF"
@@ -609,18 +647,18 @@
                                                          IsChecked="{Binding ResizeGrip, Converter={StaticResource Eq}, ConverterParameter=Always}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Resize grip" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="two fine strokes in the corner; follows the radius" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Resize grip" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="two fine strokes in the corner; follows the radius" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <TextBlock Text="// GLASS" Style="{StaticResource D.Section}" />
-                                <TextBlock Style="{StaticResource D.Hint}" Margin="0,0,0,4"
+                                <TextBlock Text="// GLASS" Style="{StaticResource S.Section}" />
+                                <TextBlock Style="{StaticResource S.Hint}" Margin="0,0,0,4"
                                            Text="for glass and frost pads — switch every pad with all pads ▸ glass above, or per pad from its menu" />
 
                                 <StackPanel Opacity="{Binding GlassOptionsOpacity}">
-                                    <Border Style="{StaticResource D.Row}">
+                                    <Border Style="{StaticResource S.Row}">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <RadioButton Style="{StaticResource D.Segment}" Content="OFF"
@@ -631,13 +669,13 @@
                                                              IsChecked="{Binding GlassBlur, Converter={StaticResource Eq}, ConverterParameter=Strong}" />
                                             </StackPanel>
                                             <StackPanel>
-                                                <TextBlock Text="Blur" Style="{StaticResource D.Label}" />
-                                                <TextBlock Text="strong = acrylic, with a frosted grain" Style="{StaticResource D.Hint}" />
+                                                <TextBlock Text="Blur" Style="{StaticResource S.Label}" />
+                                                <TextBlock Text="strong = acrylic, with a frosted grain" Style="{StaticResource S.Hint}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
 
-                                    <Border Style="{StaticResource D.Row}">
+                                    <Border Style="{StaticResource S.Row}">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                 <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="1"
@@ -645,13 +683,13 @@
                                                 <TextBlock Style="{StaticResource D.Value}" Text="{Binding GlassTint, StringFormat={}{0:P0}}" />
                                             </StackPanel>
                                             <StackPanel>
-                                                <TextBlock Text="Tint" Style="{StaticResource D.Label}" />
-                                                <TextBlock Text="smoke for glass, milk for frost" Style="{StaticResource D.Hint}" />
+                                                <TextBlock Text="Tint" Style="{StaticResource S.Label}" />
+                                                <TextBlock Text="smoke for glass, milk for frost" Style="{StaticResource S.Hint}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
 
-                                    <Border Style="{StaticResource D.Row}">
+                                    <Border Style="{StaticResource S.Row}">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                 <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="1"
@@ -659,24 +697,24 @@
                                                 <TextBlock Style="{StaticResource D.Value}" Text="{Binding GlassShine, StringFormat={}{0:P0}}" />
                                             </StackPanel>
                                             <StackPanel>
-                                                <TextBlock Text="Shine" Style="{StaticResource D.Label}" />
-                                                <TextBlock Text="reflection and lit edge" Style="{StaticResource D.Hint}" />
+                                                <TextBlock Text="Shine" Style="{StaticResource S.Label}" />
+                                                <TextBlock Text="reflection and lit edge" Style="{StaticResource S.Hint}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
                                 </StackPanel>
 
-                                <TextBlock Text="// EDGE" Style="{StaticResource D.Section}" />
+                                <TextBlock Text="// EDGE" Style="{StaticResource S.Section}" />
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <controls:ColorField DockPanel.Dock="Right" VerticalAlignment="Center"
                                                              Color="{Binding BorderColor}" />
-                                        <TextBlock Text="Edge color" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Edge color" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="3"
@@ -684,21 +722,21 @@
                                                     Value="{Binding BorderThickness}" />
                                             <TextBlock Style="{StaticResource D.Value}" Text="{Binding BorderThickness, StringFormat={}{0:0}px}" />
                                         </StackPanel>
-                                        <TextBlock Text="Edge thickness" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Edge thickness" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <TextBlock Text="// TITLE BAR" Style="{StaticResource D.Section}" />
+                                <TextBlock Text="// TITLE BAR" Style="{StaticResource S.Section}" />
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <controls:ColorField DockPanel.Dock="Right" VerticalAlignment="Center"
                                                              Color="{Binding TitleBarColor}" />
-                                        <TextBlock Text="Bar color" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Bar color" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="1"
@@ -706,21 +744,21 @@
                                             <TextBlock Style="{StaticResource D.Value}" Text="{Binding TitleBarOpacity, StringFormat={}{0:P0}}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Bar opacity" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="0% hides the bar, title text stays" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Bar opacity" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="0% hides the bar, title text stays" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <controls:ColorField DockPanel.Dock="Right" VerticalAlignment="Center"
                                                              Color="{Binding TitleTextColor}" />
-                                        <TextBlock Text="Title color" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Title color" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Slider Style="{StaticResource D.Slider}" Minimum="8" Maximum="20"
@@ -728,11 +766,11 @@
                                                     Value="{Binding TitleFontSize}" />
                                             <TextBlock Style="{StaticResource D.Value}" Text="{Binding TitleFontSize, StringFormat={}{0:0}pt}" />
                                         </StackPanel>
-                                        <TextBlock Text="Title size" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Title size" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="LEFT"
@@ -742,11 +780,11 @@
                                             <RadioButton Style="{StaticResource D.Segment}" Content="RIGHT"
                                                          IsChecked="{Binding TitleAlignment, Converter={StaticResource Eq}, ConverterParameter=Right}" />
                                         </StackPanel>
-                                        <TextBlock Text="Title alignment" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Title alignment" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="MONO"
@@ -756,21 +794,21 @@
                                             <RadioButton Style="{StaticResource D.Segment}" Content="SANS"
                                                          IsChecked="{Binding TitleFont, Converter={StaticResource Eq}, ConverterParameter='Segoe UI Variable'}" />
                                         </StackPanel>
-                                        <TextBlock Text="Title font" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Title font" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                                   VerticalAlignment="Center" IsChecked="{Binding TitleUppercase}" />
-                                        <TextBlock Text="Uppercase titles" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Uppercase titles" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <TextBlock Text="// ICONS" Style="{StaticResource D.Section}" />
+                                <TextBlock Text="// ICONS" Style="{StaticResource S.Section}" />
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="S"
@@ -782,22 +820,22 @@
                                             <RadioButton Style="{StaticResource D.Segment}" Content="XL"
                                                          IsChecked="{Binding IconSize, Converter={StaticResource Eq}, ConverterParameter=56}" />
                                         </StackPanel>
-                                        <TextBlock Text="Icon size" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Icon size" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                                   VerticalAlignment="Center" IsChecked="{Binding ShowIconLabels}" />
                                         <StackPanel>
-                                            <TextBlock Text="Show icon labels" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="label color adapts to the pad color" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Show icon labels" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="label color adapts to the pad color" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource D.Row}">
+                                <Border Style="{StaticResource S.Row}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton Style="{StaticResource D.Segment}" Content="OFF"
@@ -808,8 +846,8 @@
                                                          IsChecked="{Binding LabelShadow, Converter={StaticResource Eq}, ConverterParameter=On}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Label shadow" Style="{StaticResource D.Label}" />
-                                            <TextBlock Text="like the desktop; auto = only under light labels" Style="{StaticResource D.Hint}" />
+                                            <TextBlock Text="Label shadow" Style="{StaticResource S.Label}" />
+                                            <TextBlock Text="like the desktop; auto = only under light labels" Style="{StaticResource S.Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -821,25 +859,25 @@
                     </DockPanel>
                 </TabItem>
                 <!-- ================= AUTO MODE ================= -->
-                <TabItem Header="04  AUTO MODE">
+                <TabItem Header="04  AUTO MODE" Tag="&#xE8B7;">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                         <StackPanel>
                             <DockPanel Margin="0,16,0,6">
                                 <CheckBox x:Name="RulesSwitch" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                           Click="RulesSwitch_Click" AutomationProperties.Name="Auto-sort new desktop items"
                                           ToolTip="Auto-sort new desktop items" VerticalAlignment="Center" />
-                                <TextBlock x:Name="RuleStatus" DockPanel.Dock="Right" Style="{StaticResource D.Label}" Margin="0,0,10,0" />
-                                <TextBlock Text="Auto-sort new desktop items" Style="{StaticResource D.Label}" FontWeight="SemiBold" FontSize="15" />
+                                <TextBlock x:Name="RuleStatus" DockPanel.Dock="Right" Style="{StaticResource S.Label}" Margin="0,0,10,0" />
+                                <TextBlock Text="Auto-sort new desktop items" Style="{StaticResource S.Label}" FontWeight="SemiBold" FontSize="15" />
                             </DockPanel>
-                            <TextBlock Style="{StaticResource D.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
+                            <TextBlock Style="{StaticResource S.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
                                        Text="The switch only affects new items. Sort now uses the rules below on loose desktop items. No pads are created or rearranged." />
                             <WrapPanel Margin="0,14,0,8">
                                 <Button x:Name="SortNow" Style="{StaticResource D.Button}" Content="SORT NOW" Click="RunAutoOrganize_Click" Foreground="{StaticResource D.Accent}" />
                                 <Button x:Name="UndoSort" Style="{StaticResource D.Button}" Content="Undo last sort" Click="UndoSort_Click" Margin="7,0,0,0" />
                             </WrapPanel>
-                            <TextBlock x:Name="SortStatus" Style="{StaticResource D.Label}" TextWrapping="Wrap"/>
-                            <TextBlock Text="// RULES FOR NEW ITEMS" Style="{StaticResource D.Section}" FontSize="13" />
-                            <TextBlock Style="{StaticResource D.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
+                            <TextBlock x:Name="SortStatus" Style="{StaticResource S.Label}" TextWrapping="Wrap"/>
+                            <TextBlock Text="// RULES FOR NEW ITEMS" Style="{StaticResource S.Section}" FontSize="13" />
+                            <TextBlock Style="{StaticResource S.Hint}" FontSize="12" Foreground="{StaticResource D.TextDim}"
                                        Text="Separate terms with commas. First match wins. Save edits for the tray menu and new items." />
                             <StackPanel x:Name="RuleRows" />
                             <WrapPanel Margin="0,10,0,6">
@@ -848,17 +886,17 @@
                                 <Button x:Name="PreviewRules" Style="{StaticResource D.Button}" Content="PREVIEW RULES" Click="PreviewRules_Click" Foreground="{StaticResource D.Accent}" />
                                 <Button Style="{StaticResource D.Button}" Content="SAVE RULES" Click="SaveRules_Click" Margin="6,0,0,0" />
                             </WrapPanel>
-                            <TextBlock x:Name="RuleMessage" TextWrapping="Wrap" Style="{StaticResource D.Label}" />
+                            <TextBlock x:Name="RuleMessage" TextWrapping="Wrap" Style="{StaticResource S.Label}" />
                             <StackPanel x:Name="RuleConfirmation" Visibility="Collapsed">
                                 <ScrollViewer MaxHeight="154" VerticalScrollBarVisibility="Auto" Margin="0,6">
-                                    <TextBlock x:Name="RuleResults" TextWrapping="Wrap" Style="{StaticResource D.Label}" Foreground="{StaticResource D.Accent}" />
+                                    <TextBlock x:Name="RuleResults" TextWrapping="Wrap" Style="{StaticResource S.Label}" Foreground="{StaticResource D.Accent}" />
                                 </ScrollViewer>
                                 <Button x:Name="ApplyPreview" Style="{StaticResource D.Button}" Content="SORT PREVIEWED ITEMS" Click="ApplyPreview_Click"
                                         HorizontalAlignment="Left" Foreground="{StaticResource D.Accent}" />
                             </StackPanel>
-                            <TextBlock Text="// LAYOUT" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// LAYOUT" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <Slider Style="{StaticResource D.Slider}" Minimum="2" Maximum="12"
@@ -866,13 +904,13 @@
                                         <TextBlock Style="{StaticResource D.Value}" Text="{Binding MaxIconsPerRow}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Icons per row" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="most icons side by side; pads grow downwards after that" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Icons per row" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="most icons side by side; pads grow downwards after that" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="LEFT"
@@ -881,8 +919,8 @@
                                                      IsChecked="{Binding AutoStartCorner, Converter={StaticResource Eq}, ConverterParameter=TopRight}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Start from" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="pads fill down, then across, from this side" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Start from" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="pads fill down, then across, from this side" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
@@ -892,33 +930,33 @@
                 </TabItem>
 
                 <!-- ================= SEARCH ================= -->
-                <TabItem Header="05  SEARCH">
+                <TabItem Header="05  SEARCH" Tag="&#xE721;">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
                         <StackPanel>
-                            <TextBlock Text="// SEARCH BOX" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// SEARCH BOX" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <controls:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding SearchHotkey}" />
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Shortcut" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="find anything in your pads or on the desktop as you type" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Shortcut" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="find anything in your pads or on the desktop as you type" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                               VerticalAlignment="Center" IsChecked="{Binding SearchBoxAlwaysVisible}" />
                                     <StackPanel>
-                                        <TextBlock Text="Always show the search box" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="otherwise it opens with the shortcut; pads keep out of its strip" Style="{StaticResource D.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left" />
+                                        <TextBlock Text="Always show the search box" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="otherwise it opens with the shortcut; pads keep out of its strip" Style="{StaticResource S.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}" IsEnabled="{Binding SearchBoxAlwaysVisible}">
+                            <Border Style="{StaticResource S.Row}" IsEnabled="{Binding SearchBoxAlwaysVisible}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="TOP"
@@ -927,15 +965,15 @@
                                                      IsChecked="{Binding SearchBoxPosition, Converter={StaticResource Eq}, ConverterParameter=bottom}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Position" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="top or bottom of the main screen" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Position" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="top or bottom of the main screen" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// LOOK" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// LOOK" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <RadioButton Style="{StaticResource D.Segment}" Content="COLOR"
@@ -944,21 +982,21 @@
                                                      IsChecked="{Binding SearchBoxStyle, Converter={StaticResource Eq}, ConverterParameter=glass}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Style" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="glass: frosted, see-through; darker while in use" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="Style" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="glass: frosted, see-through; darker while in use" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}" IsEnabled="{Binding IsSearchColor}">
+                            <Border Style="{StaticResource S.Row}" IsEnabled="{Binding IsSearchColor}">
                                 <DockPanel>
                                     <controls:ColorField DockPanel.Dock="Right" VerticalAlignment="Center"
                                                          Color="{Binding SearchBoxColor}" />
-                                    <TextBlock Text="Color" Style="{StaticResource D.Label}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Color" Style="{StaticResource S.Label}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </Border>
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <Slider Style="{StaticResource D.Slider}" Minimum="0" Maximum="100"
@@ -966,21 +1004,21 @@
                                         <TextBlock Style="{StaticResource D.Value}" Text="{Binding SearchBoxOpacity, StringFormat={}{0:0}%}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding SearchOpacityLabel}" Style="{StaticResource D.Label}" />
-                                        <TextBlock Text="{Binding SearchOpacityHint}" Style="{StaticResource D.Hint}" />
+                                        <TextBlock Text="{Binding SearchOpacityLabel}" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="{Binding SearchOpacityHint}" Style="{StaticResource S.Hint}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
 
-                            <TextBlock Text="// WEB" Style="{StaticResource D.Section}" />
+                            <TextBlock Text="// WEB" Style="{StaticResource S.Section}" />
 
-                            <Border Style="{StaticResource D.Row}">
+                            <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
                                               VerticalAlignment="Center" IsChecked="{Binding SearchOffersWeb}" />
                                     <StackPanel>
-                                        <TextBlock Text="Offer a Google search" Style="{StaticResource D.Label}" />
-                                        <TextBlock Style="{StaticResource D.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left">
+                                        <TextBlock Text="Offer a Google search" Style="{StaticResource S.Label}" />
+                                        <TextBlock Style="{StaticResource S.Hint}" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left">
                                             <Run Text="last row of the results opens" />
                                             <Run Text="{Binding SearchGoogleDomain, Mode=OneWay}" />
                                             <Run Text="(your Windows region) in the default browser" />
@@ -992,6 +1030,43 @@
                     </ScrollViewer>
                 </TabItem>
 
+                <TabItem Header="数据与恢复" Tag="&#xE74C;">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
+                        <StackPanel>
+                            <TextBlock Text="布局与备份" Style="{StaticResource S.Section}"/>
+                            <Border Style="{StaticResource S.Row}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="布局历史" Click="History_Click" Style="{StaticResource D.Button}"/>
+                                    <TextBlock Text="查看并恢复最近的分区位置和大小" Style="{StaticResource S.Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                            <TextBlock Text="// DATA" Style="{StaticResource S.Section}" />
+
+                            <Border Style="{StaticResource S.Row}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource D.Button}"
+                                            VerticalAlignment="Center" Foreground="#FFA9A9" Content="重置分区…" Click="RestoreAll_Click" />
+                                    <StackPanel>
+                                        <TextBlock Text="Restore all icons to desktop" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="removes every pad; their items show on the desktop again" Style="{StaticResource S.Hint}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource S.Row}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource D.Button}"
+                                            VerticalAlignment="Center" Content="OPEN" Click="OpenFolder_Click" />
+                                    <StackPanel>
+                                        <TextBlock Text="Settings &amp; log folder" Style="{StaticResource S.Label}" />
+                                        <TextBlock Text="%LocalAppData%\padx" Style="{StaticResource S.Hint}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Button HorizontalAlignment="Left" Margin="0,18,0,0" Content="关于 PADX" Style="{StaticResource D.Button}" Click="About_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
             </TabControl>
         </DockPanel>
     </Border>

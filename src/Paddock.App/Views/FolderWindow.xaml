@@ -1,0 +1,64 @@
+<Window x:Class="Paddock.App.Views.FolderWindow" x:ClassModifier="internal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Width="760" Height="520" MinWidth="340" MinHeight="200" WindowStyle="None" ResizeMode="CanResize"
+ Background="#141D29" Foreground="#EDF4FF" WindowStartupLocation="CenterScreen" PreviewKeyDown="Keys" PreviewMouseWheel="Zoom">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="42" ResizeBorderThickness="5" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource D.Button}">
+   <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+   <Setter Property="Padding" Value="9,5"/>
+   <Setter Property="Margin" Value="2,0"/>
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+   <Setter Property="Focusable" Value="False"/>
+  </Style>
+ </Window.Resources>
+ <Border Background="#141D29" BorderBrush="#354659" BorderThickness="1" Padding="10,0,10,9">
+  <DockPanel>
+   <DockPanel DockPanel.Dock="Top" Height="42">
+    <Button DockPanel.Dock="Right" Content="✕" x:Name="Dismiss" Click="Dismiss_Click" VerticalAlignment="Center"/>
+    <Button DockPanel.Dock="Right" Content="固定到桌面" x:Name="Pin" Click="Pin_Click" VerticalAlignment="Center" Foreground="#6EE2F8"/>
+    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" Foreground="#EAC170" VerticalAlignment="Center" FontSize="18" Margin="6,0,10,0"/>
+    <TextBlock x:Name="Heading" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+   <DockPanel DockPanel.Dock="Top" Margin="0,2,0,9">
+    <Button Content="←" ToolTip="返回上级目录 (Backspace)" Click="Up_Click" x:Name="Up"/>
+    <Button Content="↻" ToolTip="刷新 (F5)" Click="Reload_Click"/>
+    <Button DockPanel.Dock="Right" Content="打开目录" ToolTip="在资源管理器中打开" Click="Explorer_Click"/>
+    <Button DockPanel.Dock="Right" x:Name="Mode" Click="Mode_Click"/>
+    <TextBlock x:Name="Location" Margin="7,0" TextTrimming="CharacterEllipsis" Foreground="#AEBFD3" VerticalAlignment="Center"/>
+   </DockPanel>
+   <DockPanel DockPanel.Dock="Bottom" Margin="4,8,0,0">
+    <StackPanel DockPanel.Dock="Right" x:Name="Pager" Orientation="Horizontal">
+     <Button Content="‹" Click="Previous_Click" x:Name="Previous"/>
+     <TextBlock x:Name="PageNumber" VerticalAlignment="Center" Margin="6,0"/>
+     <Button Content="›" Click="Next_Click" x:Name="Next"/>
+    </StackPanel>
+    <TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="#B5C8D8" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+   <Grid>
+    <ListBox x:Name="Items" Background="#0F1620" BorderThickness="0" Padding="4"
+       ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+     <ListBox.ItemContainerStyle>
+      <Style TargetType="ListBoxItem">
+       <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+         <Border x:Name="Tile" CornerRadius="7" Background="Transparent" Margin="2" Padding="5">
+          <ContentPresenter/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#283748"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#164E66"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+       </Setter>
+      </Style>
+     </ListBox.ItemContainerStyle>
+    </ListBox>
+    <TextBlock x:Name="Notice" Margin="18" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#ACBDCC" IsHitTestVisible="False"/>
+   </Grid>
+  </DockPanel>
+ </Border>
+</Window>

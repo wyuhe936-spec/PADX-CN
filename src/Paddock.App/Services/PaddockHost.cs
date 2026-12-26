@@ -306,6 +306,7 @@ internal sealed class PaddockHost : IDisposable
     internal void SetPaddocksVisible(bool visible)
     {
         _paddocksHidden = !visible;
+        FolderWindow.ShowPins(visible);
 
         foreach (var window in _windows)
         {

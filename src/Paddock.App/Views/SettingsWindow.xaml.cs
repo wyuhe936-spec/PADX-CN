@@ -11,6 +11,9 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(Width, area.Width);
+        Height = Math.Min(Height, area.Height);
 
         var app = (App)Application.Current;
         _viewModel = new SettingsViewModel(app.Settings);
@@ -40,6 +43,12 @@ public partial class SettingsWindow : Window
         if (e.Key == Key.Escape)
             Close();
     }
+
+    internal void ShowRules() => Sections.SelectedIndex = 3;
+
+    private void About_Click(object sender, RoutedEventArgs e) => CurrentApp.ShowAbout();
+
+    private void History_Click(object sender, RoutedEventArgs e) => new HistoryWindow(CurrentApp) { Owner = this }.ShowDialog();
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 

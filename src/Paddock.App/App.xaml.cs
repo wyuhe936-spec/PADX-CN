@@ -211,6 +211,8 @@ public partial class App : Application
         Host.Pinned += () => _search?.PinToDesktop();
         Host.Pinned += Pins.Repin;
         Host.Start();
+        Views.FolderWindow.RestorePins();
+        Host.Pinned += Views.FolderWindow.RepinAll;
         AutoOrganizer = new AutoOrganizer(this);
 
         // Every desktop item is in a pad now (the Desktop pad has the rest):
@@ -404,17 +406,33 @@ public partial class App : Application
             Font = new Font("Segoe UI", 9.5f),
             ShowImageMargin = true,
         };
+        System.Windows.Forms.ToolStripMenuItem Group(string label, Image? image = null)
+        {
+            var group = new System.Windows.Forms.ToolStripMenuItem(label, image);
+            group.DropDown.Renderer = new Helpers.TrayMenuRenderer();
+            menu.Items.Add(group);
+            return group;
+        }
+
         menu.Items.Add(T("New Pad"), Helpers.TrayMenuIcons.NewPad(iconSize), (_, _) => CreateNewPaddock());
-        menu.Items.Add(Pins.TrayMenu());
-        menu.Items.Add(T("Auto Organize"), Helpers.TrayMenuIcons.AutoOrganize(iconSize), (_, _) => RunAutoOrganize());
-        var undoSort = menu.Items.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
-        menu.Items.Add(T("Arrange Pads"), Helpers.TrayMenuIcons.ArrangePads(iconSize), (_, _) => AutoOrganizer?.ArrangePads());
-        menu.Items.Add(BuildConfigMenu(iconSize));
-        menu.Items.Add("布局历史…", null, (_, _) =>
+        menu.Items.Add("固定文件夹…", Helpers.TrayMenuIcons.Folder(iconSize), (_, _) => Views.FolderWindow.Pick());
+        var apps = Pins.TrayMenu();
+        apps.Image = Helpers.TrayMenuIcons.Application(iconSize);
+        apps.DropDown.Renderer = new Helpers.TrayMenuRenderer();
+        menu.Items.Add(apps);
+        menu.Items.Add("-");
+        var sort = Group("整理图标", Helpers.TrayMenuIcons.AutoOrganize(iconSize));
+        sort.DropDownItems.Add(T("Auto Organize"), null, (_, _) => RunAutoOrganize());
+        var undoSort = sort.DropDownItems.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
+        sort.DropDownItems.Add("自动归类设置…", null, (_, _) => { OpenSettings(); _settingsWindow?.ShowRules(); });
+        var layout = Group("分区布局", Helpers.TrayMenuIcons.ArrangePads(iconSize));
+        layout.DropDownItems.Add(T("Arrange Pads"), null, (_, _) => AutoOrganizer?.ArrangePads());
+        layout.DropDownItems.Add("布局历史…", null, (_, _) =>
         {
             if (Host is not null) new Views.HistoryWindow(this).ShowDialog();
         });
-        menu.Items.Add(BuildPadStyleMenu(iconSize));
+        var style = BuildPadStyleMenu(iconSize);
+        menu.Items.Add(style);
         var minimal = new System.Windows.Forms.ToolStripMenuItem("极简模式") { CheckOnClick = true };
         minimal.Click += (_, _) =>
         {
@@ -423,7 +441,8 @@ public partial class App : Application
             Host?.ApplyAppearance();
         };
         menu.Opening += (_, _) => minimal.Checked = Settings.Settings.Appearance.MinimalChrome;
-        menu.Items.Add(minimal);
+        style.DropDownItems.Add("-");
+        style.DropDownItems.Add(minimal);
         var lockAll = new System.Windows.Forms.ToolStripMenuItem("锁定全部分区");
         menu.Opening += (_, _) => lockAll.Text = Host?.Windows.All(w => w.ViewModel.IsLocked) == true
             ? "解锁全部分区" : "锁定全部分区";
@@ -434,12 +453,13 @@ public partial class App : Application
             using var batch = PaddockManager.DeferSave();
             foreach (var window in host.Windows) window.ViewModel.IsLocked = value;
         };
-        menu.Items.Add(lockAll);
+        layout.DropDownItems.Add(lockAll);
+        layout.DropDownItems.Add(BuildConfigMenu(iconSize));
 
         // Only there when something is hidden, and says how many.
         var showHidden = new System.Windows.Forms.ToolStripMenuItem(T("Show Hidden Pads"), Helpers.TrayMenuIcons.ShowHidden(iconSize));
         showHidden.Click += (_, _) => ShowHiddenPads();
-        menu.Items.Add(showHidden);
+        layout.DropDownItems.Add(showHidden);
         menu.Opening += (_, _) =>
         {
             var hidden = Host?.HiddenPadCount ?? 0;
@@ -447,9 +467,10 @@ public partial class App : Application
             showHidden.Visible = hidden > 0;
             showHidden.Text = F("Show Hidden Pads ({0})", hidden);
         };
-        menu.Items.Add(T("Settings"), Helpers.TrayMenuIcons.Settings(iconSize), (_, _) => OpenSettings());
-        menu.Items.Add(T("About..."), Helpers.TrayMenuIcons.About(iconSize), (_, _) => ShowAbout());
         menu.Items.Add("-");
+        menu.Items.Add(T("Settings"), Helpers.TrayMenuIcons.Settings(iconSize), (_, _) => OpenSettings());
+        foreach (var item in menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>())
+            item.Padding = new System.Windows.Forms.Padding(3, 5, 10, 5);
         menu.Items.Add(T("Exit"), Helpers.TrayMenuIcons.Exit(iconSize), (_, _) => ExitApplication());
 
         _trayIcon.ContextMenuStrip = menu;
@@ -496,8 +517,8 @@ public partial class App : Application
 
         style.DropDownOpening += (_, _) =>
         {
-            foreach (System.Windows.Forms.ToolStripMenuItem item in style.DropDownItems)
-                item.Checked = (PadStyleMode)item.Tag! == Settings.Settings.Appearance.PadStyle;
+            foreach (var item in style.DropDownItems.OfType<System.Windows.Forms.ToolStripMenuItem>())
+                if (item.Tag is PadStyleMode mode) item.Checked = mode == Settings.Settings.Appearance.PadStyle;
         };
 
         style.DropDown.Renderer = new Helpers.TrayMenuRenderer();
@@ -834,7 +855,7 @@ public partial class App : Application
 
     private Views.AboutWindow? _aboutWindow;
 
-    private void ShowAbout()
+    internal void ShowAbout()
     {
         if (_aboutWindow is null)
         {

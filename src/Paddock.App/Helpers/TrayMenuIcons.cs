@@ -50,6 +50,19 @@ internal static class TrayMenuIcons
         g.FillPath(white, path);
     });
 
+    public static Bitmap Folder(int size) => Draw(size, Amber, g =>
+    {
+        using var pen = WhitePen(1.25f);
+        g.DrawPolygon(pen, new PointF[] { new(3,4), new(7,4), new(8.5f,5.5f), new(13,5.5f), new(13,12), new(3,12) });
+    });
+
+    public static Bitmap Application(int size) => Draw(size, Green, g =>
+    {
+        using var pen = WhitePen(1.3f);
+        g.DrawRectangle(pen, 3.5f,4,9,8);
+        g.DrawLine(pen, 4,6.5f,12,6.5f);
+    });
+
     public static Bitmap Config(int size) => Draw(size, Teal, g =>
     {
         // Three stacked layers: a saved layout.

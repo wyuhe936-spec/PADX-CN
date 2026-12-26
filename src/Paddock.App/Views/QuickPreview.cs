@@ -23,6 +23,11 @@ internal sealed class QuickPreview : Window
     internal static void Open(string path)
     {
         _current?.Close();
+        if (Directory.Exists(path))
+        {
+            FolderWindow.Preview(path);
+            return;
+        }
         _current = new QuickPreview(path);
         _current.Show();
         _current.Activate();

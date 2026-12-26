@@ -24,6 +24,11 @@ internal sealed class TrayMenuRenderer : ToolStripProfessionalRenderer
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
         e.TextColor = e.Item.Enabled ? Text : TextDim;
+        var box = e.TextRectangle;
+        box.Y = 0;
+        box.Height = e.Item.Height;
+        e.TextRectangle = box;
+        e.TextFormat |= TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
         base.OnRenderItemText(e);
     }
 
