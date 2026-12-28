@@ -231,6 +231,7 @@
                                     CornerRadius="8"
                                     MouseLeftButtonDown="Icon_MouseLeftButtonDown"
                                     MouseLeftButtonUp="Icon_MouseLeftButtonUp"
+                                    MouseRightButtonDown="Icon_PrepareMenu"
                                     MouseRightButtonUp="Icon_RightClick"
                                     MouseMove="Icon_MouseMove"
                                     LostMouseCapture="Icon_LostMouseCapture"

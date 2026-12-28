@@ -323,13 +323,14 @@ internal partial class FolderWindow : Window
                 Height = list ? 19 : 37, Margin = new Thickness(5,1,5,0) });
             var item = new ListBoxItem { Content = panel, Tag = file, ToolTip = label };
             item.MouseDoubleClick += (_, e) => { if (e.ChangedButton == MouseButton.Left) { e.Handled = true; OpenItem(file); } };
-            item.MouseRightButtonUp += (_, e) =>
+            item.MouseRightButtonDown += (_, _) => ShellContextMenu.Prepare(item, file.Path, "重命名");
+            item.MouseRightButtonUp += async (_, e) =>
             {
                 e.Handled = true;
                 Items.SelectedItem = item;
                 var point = item.PointToScreen(e.GetPosition(item));
-                var result = ShellContextMenu.Show(file.Path, new WindowInteropHelper(this).Handle, (int)point.X, (int)point.Y, "重命名");
-                if (result == ShellMenuResult.Rename) Rename(file);
+                var result = await ShellContextMenu.ShowAsync(item, file.Path, point, "重命名");
+                if (result == ShellMenuResult.Rename && item.IsLoaded) Rename(file);
             };
             Items.Items.Add(item);
             if (file.Path == selected) Items.SelectedItem = item;

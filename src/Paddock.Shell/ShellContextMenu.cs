@@ -162,22 +162,18 @@ public static class ShellContextMenu
 
     // ── Public API ─────────────────────────────────────────────────────
 
-    /// <summary>
-    /// Shows the native Windows shell context menu for the given file path
-    /// at the specified screen coordinates.
-    /// </summary>
-    /// <param name="filePath">Absolute path to the file or folder.</param>
-    /// <param name="windowHandle">HWND of the owner window.</param>
-    /// <param name="x">Screen X coordinate for the menu.</param>
-    /// <param name="y">Screen Y coordinate for the menu.</param>
-    /// <param name="renameLabel">Label for the rename command handled by the caller.</param>
-    /// <returns>
-    /// <see cref="ShellMenuResult.Rename"/> when the user picked our Rename
-    /// entry — the caller does the renaming, since the shell's own Rename
-    /// verb needs an Explorer view to edit in.
-    /// </returns>
-    public static ShellMenuResult Show(string filePath, IntPtr windowHandle, int x, int y, string renameLabel)
+    public static void Prepare(System.Windows.FrameworkElement element, string path, string rename)
+        => MenuRequest.Prepare(element, path, rename);
+
+    public static void CancelPending() => MenuRequest.CancelPending();
+
+    public static Task<ShellMenuResult> ShowAsync(System.Windows.FrameworkElement element, string path,
+        System.Windows.Point point, string rename) => MenuRequest.Show(element, path, point, rename);
+
+    internal static async Task<ShellMenuResult> BuildAsync(MenuRequest request, string filePath, string renameLabel)
     {
+        var windowHandle = request.Handle;
+        long start = request.Clock.ElapsedMilliseconds;
         if (string.IsNullOrEmpty(filePath))
             return ShellMenuResult.None;
 
@@ -229,6 +225,8 @@ public static class ShellContextMenu
             if (hMenu == IntPtr.Zero)
                 return ShellMenuResult.None;
 
+            if (request.Cancelled) return ShellMenuResult.None;
+            long query = request.Clock.ElapsedMilliseconds;
             hr = contextMenu.QueryContextMenu(hMenu, 0, 1, 0x7FFF, CMF_NORMAL | CMF_EXPLORE);
             if (hr < 0)
                 return ShellMenuResult.None;
@@ -238,7 +236,17 @@ public static class ShellContextMenu
             InsertMenu(hMenu, (uint)Math.Max(0, count - 1), MF_BYPOSITION | MF_STRING, (UIntPtr)RenameCommand, renameLabel);
 
             // Show the menu and wait for the user's choice.
-            uint cmd = TrackPopupMenuEx(hMenu, TPM_RETURNCMD | TPM_LEFTALIGN, x, y, windowHandle, IntPtr.Zero);
+            long ready = request.Clock.ElapsedMilliseconds;
+            if (!await request.Released) return ShellMenuResult.None;
+            long wait = -1;
+            uint cmd = await request.TrackAsync(() =>
+            {
+                wait = request.Clock.ElapsedMilliseconds - request.ReleasedAt;
+                return TrackPopupMenuEx(hMenu, TPM_RETURNCMD | TPM_LEFTALIGN,
+                    (int)request.Point.X, (int)request.Point.Y, windowHandle, IntPtr.Zero);
+            });
+            if (wait >= 0)
+                Log.Info($"Shell menu: queue={start} ms, setup={query-start} ms, extensions={ready-query} ms, after release={wait} ms.");
 
             if (cmd == RenameCommand)
                 return ShellMenuResult.Rename;

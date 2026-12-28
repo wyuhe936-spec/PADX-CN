@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -1110,6 +1109,13 @@ public partial class PaddockControl : UserControl
         }
     }
 
+    private void Icon_PrepareMenu(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: IconViewModel icon } element &&
+            (!icon.IsSelected || ViewModel.Icons.Count(i => i.IsSelected) <= 1))
+            ShellContextMenu.Prepare(element, icon.FullPath, Lang.T("Rename"));
+    }
+
     private void Icon_RightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: IconViewModel icon } element)
@@ -1131,10 +1137,11 @@ public partial class PaddockControl : UserControl
         var paths = SelectedPaths();
         if (paths.Length <= 1)
         {
-            ShowShellFileMenu(icon, screenPoint);
+            ShowShellFileMenu(icon, element, screenPoint);
             return;
         }
 
+        ShellContextMenu.CancelPending();
         var menu = BuildBatchIconMenu(paths);
         menu.Placement = placement;
         menu.PlacementTarget = element;
@@ -1196,12 +1203,11 @@ public partial class PaddockControl : UserControl
         return menu;
     }
 
-    private void ShowShellFileMenu(IconViewModel icon, Point screenPoint)
+    private async void ShowShellFileMenu(IconViewModel icon, FrameworkElement element, Point screenPoint)
     {
-        var window = Window.GetWindow(this);
-        var handle = window is null ? IntPtr.Zero : new WindowInteropHelper(window).Handle;
-
-        var result = ShellContextMenu.Show(icon.FullPath, handle, (int)screenPoint.X, (int)screenPoint.Y, Lang.T("Rename"));
+        var path = icon.FullPath;
+        var result = await ShellContextMenu.ShowAsync(element, path, screenPoint, Lang.T("Rename"));
+        if (result == ShellMenuResult.None || !IsLoaded || icon.FullPath != path) return;
 
         if (result == ShellMenuResult.Rename)
             BeginIconRename(icon);
@@ -1211,8 +1217,8 @@ public partial class PaddockControl : UserControl
             ViewModel.RefreshIcons();
         }
 
-        // The menu may have deleted or renamed the item.
-        CurrentApp.Host?.RefreshFromDisk();
+        if (result == ShellMenuResult.Invoked && !IconStore.ItemExists(path))
+            CurrentApp.Host?.RefreshFromDisk();
     }
 
     // --- In-place rename (F2) ---
