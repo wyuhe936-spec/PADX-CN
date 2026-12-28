@@ -421,10 +421,9 @@ public partial class App : Application
         apps.DropDown.Renderer = new Helpers.TrayMenuRenderer();
         menu.Items.Add(apps);
         menu.Items.Add("-");
-        var sort = Group("整理图标", Helpers.TrayMenuIcons.AutoOrganize(iconSize));
-        sort.DropDownItems.Add(T("Auto Organize"), null, (_, _) => RunAutoOrganize());
-        var undoSort = sort.DropDownItems.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
-        sort.DropDownItems.Add("自动归类设置…", null, (_, _) => { OpenSettings(); _settingsWindow?.ShowRules(); });
+        menu.Items.Add("一键智能整理", Helpers.TrayMenuIcons.AutoOrganize(iconSize), (_, _) => RunAutoOrganize());
+        var undoSort = menu.Items.Add(T("Undo last sort"), null, (_, _) => AutoOrganizer?.Undo());
+        menu.Items.Add("智能整理设置…", null, (_, _) => { OpenSettings(); _settingsWindow?.ShowRules(); });
         var layout = Group("分区布局", Helpers.TrayMenuIcons.ArrangePads(iconSize));
         layout.DropDownItems.Add(T("Arrange Pads"), null, (_, _) => AutoOrganizer?.ArrangePads());
         layout.DropDownItems.Add("布局历史…", null, (_, _) =>

@@ -1,7 +1,7 @@
 ; padx installer (Inno Setup 6). Built by build-release.ps1, which passes the
 ; version from Directory.Build.props: ISCC /DAppVersion=2.0.0 installer\padx.iss
 
-#define AppName "padx"
+#define AppName "PADX-CN"
 #define AppExe "padx.exe"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -15,10 +15,10 @@ AppId={{8F3C2A5E-6B1D-4C7A-9E2F-5A1B3C4D7E90}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=axzelx
-AppPublisherURL=https://github.com/serkanyardim/padx
-AppSupportURL=https://github.com/serkanyardim/padx/issues
-AppUpdatesURL=https://github.com/serkanyardim/padx/releases
+AppPublisher=PADX-CN
+AppPublisherURL=https://github.com/wyuhe936-spec/PADX-CN
+AppSupportURL=https://github.com/wyuhe936-spec/PADX-CN/issues
+AppUpdatesURL=https://github.com/wyuhe936-spec/PADX-CN/releases
 VersionInfoVersion={#AppVersion}
 
 ; Per-user install: no administrator prompt.
@@ -29,7 +29,7 @@ DisableDirPage=auto
 
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-MinVersion=10.0.18362
+MinVersion=10.0.19041
 
 ; Close a running padx before replacing it (matches the app's single-instance mutex).
 AppMutex=Local\Paddock.SingleInstance
@@ -43,7 +43,7 @@ WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=..\artifacts
-OutputBaseFilename=padx-setup-v{#AppVersion}
+OutputBaseFilename=PADX-CN-Setup-v{#AppVersion}-win-x64
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

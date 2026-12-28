@@ -81,6 +81,7 @@ public static class DesktopRules
         if (manager.GetDesktopPad() is not { } desktop)
             return 0;
         using var batch = manager.DeferSave();
+        var batchId = Math.Max(DateTime.UtcNow.Ticks, Latest(manager) + 1);
         foreach (var match in matches)
         {
             if (manager.GetPaddock(match.TargetId) is { IsDesktop: false, Hidden: false }
@@ -88,36 +89,49 @@ public static class DesktopRules
                 && !manager.IsInAnyPad(match.Path)
                 && manager.AddIconToPaddock(match.TargetId, match.Path) is { } added)
             {
-                if (count == 0)
-                {
-                    // A no-op must never destroy the last useful undo.
-                    foreach (var pad in manager.GetPaddocks())
-                    {
-                        foreach (var item in pad.Icons) item.InLastSort = false;
-                        foreach (var missing in pad.MissingIcons ?? []) missing.Entry.InLastSort = false;
-                    }
-                }
-                added.InLastSort = true;
+                added.SortBatch = batchId;
                 count++;
             }
         }
-        if (count > 0) manager.SaveLayout();
+        if (count > 0)
+        {
+            var entries = manager.GetPaddocks().SelectMany(p => p.Icons.Concat(
+                (p.MissingIcons ?? []).Select(m => m.Entry))).ToList();
+            var keep = entries.Select(Batch).Distinct().OrderDescending().Take(20).ToHashSet();
+            foreach (var entry in entries.Where(i => !keep.Contains(Batch(i))))
+            {
+                entry.InLastSort = false;
+                entry.SortBatch = 0;
+            }
+            manager.SaveLayout();
+        }
         return count;
     }
 
-    public static int UndoCount(PaddockManager manager) => manager.GetPaddocks()
-        .Where(p => !p.IsDesktop).Sum(p => p.Icons.Count(i => i.InLastSort));
+    private static long Batch(IconEntry entry) => entry.InLastSort ? 1 : entry.SortBatch;
+    private static long Latest(PaddockManager manager) => manager.GetPaddocks()
+        .Where(p => !p.IsDesktop).SelectMany(p => p.Icons).Select(Batch).DefaultIfEmpty().Max();
+
+    public static int UndoCount(PaddockManager manager)
+    {
+        var latest = Latest(manager);
+        return latest == 0 ? 0 : manager.GetPaddocks().Where(p => !p.IsDesktop)
+            .Sum(p => p.Icons.Count(i => Batch(i) == latest));
+    }
 
     public static int Undo(PaddockManager manager)
     {
         if (manager.GetDesktopPad() is not { } desktop) return 0;
         using var batch = manager.DeferSave();
         var count = 0;
+        var latest = Latest(manager);
+        if (latest == 0) return 0;
         foreach (var pad in manager.GetPaddocks().Where(p => !p.IsDesktop))
         {
-            foreach (var entry in pad.Icons.Where(i => i.InLastSort).ToArray())
+            foreach (var entry in pad.Icons.Where(i => Batch(i) == latest).ToArray())
             {
                 entry.InLastSort = false;
+                entry.SortBatch = 0;
                 pad.Icons.Remove(entry);
                 desktop.Icons.Add(entry);
                 count++;

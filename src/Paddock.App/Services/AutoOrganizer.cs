@@ -37,36 +37,65 @@ internal sealed class AutoOrganizer
     private PaddockHost Host => _app.Host!;
     private PaddockManager Manager => _app.PaddockManager;
 
-    public async Task<string> RunAsync(List<AutoSortRule>? draft = null)
+    public async Task<string> RunAsync(List<AutoSortRule>? draft = null, bool review = false)
     {
         if (_busy) return Lang.T("Checking desktop items…");
         _busy = true;
         try
         {
             var settings = _app.Settings.Settings;
-            var rules = draft ?? (settings.AutoSortRules.Count > 0
-                ? settings.AutoSortRules : DesktopRules.Defaults(Manager.GetPaddocks().Where(p => !p.Hidden)));
-            if (!rules.Any(r => DesktopRules.IsValid(r) && Manager.GetPaddock(r.TargetPaddockId) is { IsDesktop: false, Hidden: false }))
-                return Lang.T("Choose targets under Settings > Auto Mode first.");
             _app.Host?.SyncDesktopPad(false, preserveBounds: true);
+            var pads = RulePreview.Targets(Manager);
+            if (pads.Count == 0) return "请先新建一个分区，例如办公文档、设计工具或游戏。";
             var desktop = Manager.GetDesktopPad();
-            var paths = desktop?.Icons.Select(i => i.DesktopPath).Where(_app.DesktopIconService.IsDesktopItem).ToList() ?? [];
-            var matches = await RulePreview.ScanAsync(paths, rules);
-            if (_app.Dispatcher.HasShutdownStarted || Manager.GetDesktopPad() != desktop || _app.Settings.Settings != settings)
-                return Lang.T("The pads changed. Reopen settings and preview again.");
+            if (desktop == null) return "暂时无法读取桌面。";
+            var paths = desktop.Icons.Select(i => i.DesktopPath).Where(_app.DesktopIconService.IsDesktopItem).ToList();
+            if (paths.Count == 0) return "桌面没有待整理的项目。";
+            var entries = desktop.Icons.ToArray();
+            bool Current() => !_app.Dispatcher.HasShutdownStarted && Manager.GetDesktopPad() == desktop
+                && _app.Settings.Settings == settings && pads.All(p => Manager.GetPaddock(p.Id) is { Hidden: false } pad && pad.Title == p.Title);
+            var rows = await RulePreview.ScanAsync(paths, draft ?? settings.AutoSortRules, pads, settings);
+            if (!Current()) return "分区已变化，请重新整理。";
+            var status = await DeepSeekSort.Shared.SuggestAsync(pads, rows);
+            if (!Current()) return "分区已变化，请重新整理。";
+            if (rows.Count == 0) return "没有可整理的项目。";
+            var original = rows.ToArray();
+            bool remember = settings.RememberSorting;
+            if (review || !settings.DirectSorting || rows.Any(c => c.Reason.StartsWith("AI ")))
+            {
+                var dialog = new SortReview(pads, rows, remember);
+                if (dialog.ShowDialog() != true) return "已取消整理。" + status;
+                remember = dialog.Remember;
+            }
+            if (!Current()) return "分区已变化，请重新整理。";
+            var available = entries.Intersect(desktop.Icons).Select(i => i.DesktopPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var matches = rows.Where(c => c.Target != null && available.Contains(c.File.Path))
+                .Select(c => new RuleMatch(c.File.Path, c.Target!)).ToArray();
+            using var save = Manager.DeferSave();
             var count = DesktopRules.Apply(Manager, matches);
+            if (remember)
+            {
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    if (row.Target == original[i].Target || !available.Contains(row.File.Path)) continue;
+                    var target = row.Target == null ? desktop : Manager.GetPaddock(row.Target);
+                    if (target != null && target.Icons.Any(icon => icon.DesktopPath == row.File.Path))
+                        Manager.RememberChoice(row.File.Path, target);
+                }
+                _app.Settings.Save();
+            }
             if (count > 0)
             {
                 _app.Host?.RefreshAll();
                 _app.Host?.SyncDesktopPad(false, preserveBounds: true);
             }
             Log.Info($"Sorted {count} loose item(s) into existing pads.");
-            return count > 0 ? Lang.F("Sorted {0} item(s) into existing pads.", count)
-                : Lang.T("No matching unassigned items. Nothing changed.");
+            return $"已整理 {count} 项，保留 {rows.Count - count} 项。{status}";
         }
         catch (Exception ex)
         {
-            Log.Error("Auto organize failed.", ex);
+            Log.Warn($"Sort failed: {ex.GetType().Name}");
             return Lang.T("Auto organize failed");
         }
         finally { _busy = false; }

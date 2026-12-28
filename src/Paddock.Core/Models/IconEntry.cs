@@ -18,6 +18,8 @@ public class IconEntry
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool InLastSort { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public long SortBatch { get; set; }
 
     public GridPosition GridPosition { get; set; } = new();
 }

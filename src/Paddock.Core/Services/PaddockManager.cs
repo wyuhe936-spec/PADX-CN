@@ -325,6 +325,8 @@ public class PaddockManager
         {
             source.Icons.Remove(item.Entry);
             item.Entry.InLastSort = false;
+            item.Entry.SortBatch = 0;
+            RememberChoice(item.Entry.DesktopPath, target);
             item.Entry.GridPosition = GetNextGridPosition(target);
             target.Icons.Add(item.Entry);
         }
@@ -334,6 +336,15 @@ public class PaddockManager
             _moveHistory.RemoveAt(0);
         SaveLayout();
         return entries.Count;
+    }
+
+    public void RememberChoice(string path, PaddockModel target)
+    {
+        var settings = _settingsService.Settings;
+        if (!settings.RememberSorting) return;
+        var name = Path.GetFileName(path).ToUpperInvariant();
+        settings.SortMemory[name] = target.IsDesktop ? "" : target.Title;
+        if (settings.SortMemory.Count > 2000) settings.SortMemory.Remove(settings.SortMemory.Keys.First());
     }
 
     public bool CanUndoIconMove => _moveHistory.Count > 0;
@@ -364,6 +375,7 @@ public class PaddockManager
 
                 move.Target.Icons.Remove(current);
                 item.Entry.GridPosition = item.Position;
+                RememberChoice(path, move.Source);
                 move.Source.Icons.Insert(Math.Min(item.Index, move.Source.Icons.Count), item.Entry);
                 restored++;
             }

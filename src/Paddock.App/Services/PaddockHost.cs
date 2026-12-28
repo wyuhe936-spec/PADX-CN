@@ -908,7 +908,9 @@ internal sealed class PaddockHost : IDisposable
             await Task.Delay(700);
             if (_disposed || !settings.AutoSortEnabled || manager.GetDesktopPad() != desktop)
                 return;
-            var matches = await RulePreview.ScanAsync(paths, rules);
+            var pads = RulePreview.Targets(manager);
+            var choices = await RulePreview.ScanAsync(paths, rules, pads, settings);
+            var matches = choices.Where(c => c.Target != null).Select(c => new RuleMatch(c.File.Path, c.Target!));
             if (_disposed || settings != _app.Settings.Settings || rules != settings.AutoSortRules
                 || !settings.AutoSortEnabled || manager.GetDesktopPad() != desktop)
                 return;

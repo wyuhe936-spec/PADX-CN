@@ -11,8 +11,7 @@ namespace Paddock.App.Views;
 public partial class SettingsWindow
 {
     private readonly List<AutoSortRule> _draft = [];
-    private List<RuleMatch>? _preview;
-    private int _revision;
+
 
     private static List<PaddockModel> Targets() =>
         CurrentApp.PaddockManager.GetPaddocks().Where(p => !p.IsDesktop && !p.Hidden).ToList();
@@ -22,8 +21,9 @@ public partial class SettingsWindow
         var settings = CurrentApp.Settings.Settings;
         RuleRows.Children.Clear();
         _draft.Clear();
-        var rules = defaults || settings.AutoSortRules.Count == 0 ? DesktopRules.Defaults(Targets()) : settings.AutoSortRules;
-        foreach (var rule in rules)
+        var rules = defaults ? DesktopRules.Defaults(Targets()) : settings.AutoSortRules;
+        LoadPreferences();
+        foreach (var rule in rules.Where(r => Targets().Any(p => p.Id == r.TargetPaddockId)))
             AddRule(new AutoSortRule { Pattern = rule.Pattern, MatchType = rule.MatchType, TargetPaddockId = rule.TargetPaddockId });
         ResetPreview();
         RefreshRuleState();
@@ -110,11 +110,7 @@ public partial class SettingsWindow
 
     private void ResetPreview()
     {
-        _revision++;
-        _preview = null;
-        RuleMessage.Text = "";
         SortStatus.Text = "";
-        RuleConfirmation.Visibility = Visibility.Collapsed;
     }
 
     private void AddRule_Click(object sender, RoutedEventArgs e) => AddRule(new AutoSortRule());
@@ -136,7 +132,7 @@ public partial class SettingsWindow
         {
             // Establish the baseline before the switch goes live.
             app.Host?.SyncDesktopPad(false, preserveBounds: true);
-            app.Settings.Settings.AutoSortRules = CopyRules();
+            app.Settings.Settings.AutoSortRules = RulesToSave();
         }
         app.Settings.Settings.AutoSortEnabled = enabled;
         app.Settings.Save();
@@ -148,7 +144,7 @@ public partial class SettingsWindow
     private void SaveRules_Click(object sender, RoutedEventArgs e)
     {
         if (!ValidateDraft()) return;
-        CurrentApp.Settings.Settings.AutoSortRules = CopyRules();
+        CurrentApp.Settings.Settings.AutoSortRules = RulesToSave();
         CurrentApp.Settings.Save();
         ResetPreview();
         SortStatus.Text = Lang.T("Rules saved. Switch unchanged.");
@@ -158,11 +154,11 @@ public partial class SettingsWindow
     {
         if (!ValidateDraft() || CurrentApp.AutoOrganizer is not { } organizer) return;
         ResetPreview();
-        SortNow.IsEnabled = false;
+        SortNow.IsEnabled = PreviewRules.IsEnabled = false;
         RefreshUndo();
         SortStatus.Text = Lang.T("Checking desktop items…");
-        try { SortStatus.Text = await organizer.RunAsync(CopyRules()); }
-        finally { SortNow.IsEnabled = true; RefreshUndo(); }
+        try { SortStatus.Text = await organizer.RunAsync(CopyRules(), sender == PreviewRules); }
+        finally { SortNow.IsEnabled = PreviewRules.IsEnabled = true; RefreshUndo(); RefreshUsage(); RefreshMemory(); }
     }
 
     private void UndoSort_Click(object sender, RoutedEventArgs e)
@@ -173,48 +169,13 @@ public partial class SettingsWindow
         RefreshUndo();
     }
 
-    private bool ValidRules() => _draft.Count > 0 && _draft.All(r =>
+    private bool ValidRules() => _draft.All(r =>
         DesktopRules.IsValid(r) && Targets().Any(p => p.Id == r.TargetPaddockId));
+
+    private List<AutoSortRule> RulesToSave() => [.. CopyRules(),
+        .. CurrentApp.Settings.Settings.AutoSortRules.Where(r =>
+            CurrentApp.PaddockManager.GetPaddock(r.TargetPaddockId) is { Hidden: true, IsDesktop: false })];
 
     private List<AutoSortRule> CopyRules() => _draft.Select(r => new AutoSortRule
         { Pattern = r.Pattern, MatchType = r.MatchType, TargetPaddockId = r.TargetPaddockId }).ToList();
-
-    private async void PreviewRules_Click(object sender, RoutedEventArgs e)
-    {
-        ResetPreview();
-        if (!ValidRules())
-        {
-            RuleMessage.Text = Lang.T("Choose a visible pad and enter valid terms for every rule. Use domains without https://.");
-            return;
-        }
-        var revision = _revision;
-        var manager = CurrentApp.PaddockManager;
-        var paths = manager.GetDesktopPad()?.Icons.Select(i => i.DesktopPath)
-            .Where(CurrentApp.DesktopIconService.IsDesktopItem).ToList() ?? [];
-        RuleMessage.Text = Lang.T("Checking desktop items…");
-        var matches = await RulePreview.ScanAsync(paths, CopyRules());
-        if (revision != _revision || !ValidRules())
-            return;
-        _preview = matches;
-        RuleMessage.Text = Lang.F("Preview: {0} matching item(s).", matches.Count);
-        RuleResults.Text = string.Join(Environment.NewLine, matches.Select(m =>
-            $"{Path.GetFileName(m.Path)}  →  {manager.GetPaddock(m.TargetId)?.Title}"));
-        RuleConfirmation.Visibility = matches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        RuleMessage.BringIntoView();
-    }
-
-    private void ApplyPreview_Click(object sender, RoutedEventArgs e)
-    {
-        if (_preview is null || !ValidateDraft()) return;
-        var count = DesktopRules.Apply(CurrentApp.PaddockManager, _preview);
-        if (count > 0)
-        {
-            CurrentApp.Host?.RefreshAll();
-            CurrentApp.Host?.SyncDesktopPad(false, preserveBounds: true);
-        }
-        ResetPreview();
-        SortStatus.Text = Lang.F("Sorted {0} item(s) into existing pads.", count);
-        RefreshUndo();
-        SortStatus.BringIntoView();
-    }
 }

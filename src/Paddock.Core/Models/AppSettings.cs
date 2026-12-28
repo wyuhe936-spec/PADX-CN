@@ -86,6 +86,9 @@ public class AppSettings
         ["default"] = new CorralModel()
     };
     public List<AutoSortRule> AutoSortRules { get; set; } = new();
+    public bool RememberSorting { get; set; } = true;
+    public bool DirectSorting { get; set; }
+    public Dictionary<string, string> SortMemory { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool AutoSortEnabled { get; set; }
 }
 

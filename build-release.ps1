@@ -2,7 +2,7 @@
 # version from Directory.Build.props.
 #   .\build-release.ps1
 # Output in artifacts\:
-#   padx-setup-v<version>.exe     installer (per-user, no admin)
+#   PADX-CN-Setup-v<version>-win-x64.exe     installer (per-user, no admin)
 #   padx-v<version>-portable.exe  the app itself, no install needed
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot

@@ -20,6 +20,7 @@ public partial class SettingsWindow : Window
         DataContext = _viewModel;
         LoadRules();
         app.PaddockManager.LayoutChanged += RefreshUndo;
+        Activated += (_, _) => { RefreshUsage(); RefreshMemory(); };
     }
 
     private static App CurrentApp => (App)Application.Current;
