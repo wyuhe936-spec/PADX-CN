@@ -41,9 +41,12 @@ internal static class SortCredential
         finally { CredFree(pointer); }
     }
 
+    public static bool IsValid(string key) => key.Length is >= 12 and <= 256 &&
+        key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
     public static bool Save(string key)
     {
-        if (key.Length is < 12 or > 256 || key.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not '-' and not '_')) return false;
+        if (!IsValid(key)) return false;
         byte[] bytes = Encoding.Unicode.GetBytes(key);
         var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
         try

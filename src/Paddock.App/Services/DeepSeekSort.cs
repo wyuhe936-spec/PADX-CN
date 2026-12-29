@@ -20,6 +20,7 @@ internal sealed class DeepSeekSort
     internal sealed class Preferences
     {
         public int Mode { get; set; }
+        public int LastMode { get; set; } = 1;
         public int Limit { get; set; } = 5;
         public DateOnly Day { get; set; }
         public int Calls { get; set; }
@@ -80,15 +81,27 @@ internal sealed class DeepSeekSort
         return request;
     }
 
-    public async Task<string> TestAsync()
+    // A null result means the candidate authenticated. Never persist a key just to test it.
+    internal static async Task<string?> CheckKeyAsync(string key, CancellationToken cancellation)
     {
-        if (SortCredential.Read() is not { } key) return "请先保存密钥。";
+        if (!SortCredential.IsValid(key)) return "请输入完整的 API 密钥，检查是否包含空格或多余字符。";
         try
         {
             using var request = Authorized(HttpMethod.Get, "models", key);
-            using var response = await Client.SendAsync(request);
-            return response.IsSuccessStatusCode ? "已连接，仅检查了模型列表。" : $"连接失败，HTTP {(int)response.StatusCode}。";
+            using var response = await Client.SendAsync(request, cancellation);
+            if (!response.IsSuccessStatusCode)
+                return (int)response.StatusCode switch
+                {
+                    401 or 403 => "密钥无效或权限不足，请核对后重试。",
+                    429 => "请求过于频繁，请稍后重试。",
+                    var code => $"连接失败（HTTP {code}），请稍后重试。"
+                };
+            using var data = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(cancellation));
+            return data.RootElement.ValueKind == JsonValueKind.Object &&
+                data.RootElement.TryGetProperty("data", out var models) && models.ValueKind == JsonValueKind.Array
+                ? null : "未收到有效的模型列表，请检查网络。";
         }
+        catch (OperationCanceledException) { return "连接超时，请稍后重试。"; }
         catch (Exception) { return "无法连接 DeepSeek，请检查网络。"; }
     }
 

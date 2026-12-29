@@ -19,13 +19,21 @@ public partial class SettingsWindow
     private void LoadRules(bool defaults = false)
     {
         var settings = CurrentApp.Settings.Settings;
+        var targets = Targets();
+        var rules = (defaults ? DesktopRules.Defaults(targets) : settings.AutoSortRules)
+            .Where(r => targets.Any(p => p.Id == r.TargetPaddockId)).ToList();
+        if (defaults && rules.Count == 0)
+        {
+            RuleStatus.Text = "默认规则需要「文档」或「AI 工具」分区。也可以直接添加规则。";
+            return;
+        }
         RuleRows.Children.Clear();
         _draft.Clear();
-        var rules = defaults ? DesktopRules.Defaults(Targets()) : settings.AutoSortRules;
-        LoadPreferences();
-        foreach (var rule in rules.Where(r => Targets().Any(p => p.Id == r.TargetPaddockId)))
+        if (!defaults) LoadPreferences();
+        foreach (var rule in rules)
             AddRule(new AutoSortRule { Pattern = rule.Pattern, MatchType = rule.MatchType, TargetPaddockId = rule.TargetPaddockId });
-        ResetPreview();
+        RulesEdited();
+        if (!defaults) RuleStatus.Text = "";
         RefreshRuleState();
     }
 
@@ -33,7 +41,6 @@ public partial class SettingsWindow
     {
         var enabled = CurrentApp.Settings.Settings.AutoSortEnabled;
         RulesSwitch.IsChecked = enabled;
-        RuleStatus.Text = Lang.T(enabled ? "Enabled" : "Disabled");
         RefreshUndo();
     }
 
@@ -42,7 +49,6 @@ public partial class SettingsWindow
         var count = DesktopRules.UndoCount(CurrentApp.PaddockManager);
         UndoSort.Content = count == 0 ? Lang.T("Undo last sort") : Lang.F("Undo last sort ({0})", count);
         UndoSort.IsEnabled = count > 0 && SortNow.IsEnabled;
-        UndoSort.Opacity = UndoSort.IsEnabled ? 1 : 0.5;
     }
 
     private void AddRule(AutoSortRule rule)
@@ -55,7 +61,7 @@ public partial class SettingsWindow
         {
             RuleRows.Children.Remove(row);
             _draft.Remove(rule);
-            ResetPreview();
+            RulesEdited();
         };
         DockPanel.SetDock(remove, Dock.Right);
         header.Children.Add(remove);
@@ -75,7 +81,7 @@ public partial class SettingsWindow
         {
             if (type.SelectedValue is RuleMatchType value)
                 rule.MatchType = value;
-            ResetPreview();
+            RulesEdited();
         };
         header.Children.Add(type);
         header.Children.Add(new TextBlock { Text = "  →  ", Style = (Style)FindResource("D.Label"), VerticalAlignment = VerticalAlignment.Center });
@@ -88,7 +94,7 @@ public partial class SettingsWindow
         target.SelectionChanged += (_, _) =>
         {
             rule.TargetPaddockId = target.SelectedValue as string ?? "";
-            ResetPreview();
+            RulesEdited();
         };
         header.Children.Add(target);
         row.Children.Add(header);
@@ -101,16 +107,17 @@ public partial class SettingsWindow
         terms.TextChanged += (_, _) =>
         {
             rule.Pattern = terms.Text;
-            ResetPreview();
+            RulesEdited();
         };
         row.Children.Add(terms);
         RuleRows.Children.Add(row);
-        ResetPreview();
+        RulesEdited();
     }
 
-    private void ResetPreview()
+    private void RulesEdited()
     {
-        SortStatus.Text = "";
+        RulesPanel.Header = $"自定义规则  ·  {_draft.Count} 条";
+        RuleStatus.Text = "规则已修改，保存后生效。";
     }
 
     private void AddRule_Click(object sender, RoutedEventArgs e) => AddRule(new AutoSortRule());
@@ -119,24 +126,21 @@ public partial class SettingsWindow
     private bool ValidateDraft()
     {
         if (ValidRules()) return true;
-        SortStatus.Text = Lang.T("Choose a visible pad and enter valid terms for every rule. Use domains without https://.");
+        RuleStatus.Text = Lang.T("Choose a visible pad and enter valid terms for every rule. Use domains without https://.");
         return false;
     }
 
     private void RulesSwitch_Click(object sender, RoutedEventArgs e)
     {
         var enabled = RulesSwitch.IsChecked == true;
-        if (enabled && !ValidateDraft()) { RefreshRuleState(); return; }
         var app = CurrentApp;
         if (enabled)
         {
             // Establish the baseline before the switch goes live.
             app.Host?.SyncDesktopPad(false, preserveBounds: true);
-            app.Settings.Settings.AutoSortRules = RulesToSave();
         }
         app.Settings.Settings.AutoSortEnabled = enabled;
         app.Settings.Save();
-        ResetPreview();
         RefreshRuleState();
         SortStatus.Text = Lang.T(enabled ? "Only future arrivals will be sorted." : "Automatic sorting stopped. Existing icons are unchanged.");
     }
@@ -146,24 +150,32 @@ public partial class SettingsWindow
         if (!ValidateDraft()) return;
         CurrentApp.Settings.Settings.AutoSortRules = RulesToSave();
         CurrentApp.Settings.Save();
-        ResetPreview();
-        SortStatus.Text = Lang.T("Rules saved. Switch unchanged.");
+        RuleStatus.Text = "规则已保存。";
     }
 
     private async void RunAutoOrganize_Click(object sender, RoutedEventArgs e)
     {
-        if (!ValidateDraft() || CurrentApp.AutoOrganizer is not { } organizer) return;
-        ResetPreview();
-        SortNow.IsEnabled = PreviewRules.IsEnabled = false;
+        if (CurrentApp.AutoOrganizer is not { } organizer) return;
+        if (sender == PreviewDraft && !ValidateDraft()) return;
+        SortNow.IsEnabled = PreviewRules.IsEnabled = PreviewDraft.IsEnabled = false;
         RefreshUndo();
         SortStatus.Text = Lang.T("Checking desktop items…");
-        try { SortStatus.Text = await organizer.RunAsync(CopyRules(), sender == PreviewRules); }
-        finally { SortNow.IsEnabled = PreviewRules.IsEnabled = true; RefreshUndo(); RefreshUsage(); RefreshMemory(); }
+        try
+        {
+            SortStatus.Text = await organizer.RunAsync(sender == PreviewDraft ? CopyRules() : null, sender != SortNow);
+            if (sender == PreviewDraft) RuleStatus.Text = SortStatus.Text + "  规则需单独保存。";
+        }
+        finally
+        {
+            SortNow.IsEnabled = PreviewRules.IsEnabled = PreviewDraft.IsEnabled = true;
+            RefreshUndo();
+            RefreshUsage();
+            RefreshMemory();
+        }
     }
 
     private void UndoSort_Click(object sender, RoutedEventArgs e)
     {
-        ResetPreview();
         var count = CurrentApp.AutoOrganizer?.Undo() ?? 0;
         SortStatus.Text = Lang.F("Returned {0} item(s) to Desktop. Switch unchanged.", count);
         RefreshUndo();

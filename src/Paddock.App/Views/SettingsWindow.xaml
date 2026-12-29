@@ -40,6 +40,32 @@
             <Setter Property="Margin" Value="0,0,0,4"/>
             <Setter Property="CornerRadius" Value="8"/>
         </Style>
+        <Style x:Key="SortButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#DEECF7"/>
+            <Setter Property="Background" Value="#2B3C50"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#A0F2FF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value="0.72"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SortPrimary" TargetType="Button" BasedOn="{StaticResource SortButton}">
+            <Setter Property="Foreground" Value="#092333"/>
+            <Setter Property="Background" Value="#6BE1F5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
         <Style x:Key="S.Tabs" TargetType="TabControl">
             <Setter Property="ItemContainerStyle"><Setter.Value>
                 <Style TargetType="TabItem">
@@ -222,7 +248,7 @@
                 <Grid>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="6" Height="6" Fill="{StaticResource D.Accent}" Margin="0,0,8,0" />
-                        <TextBlock Text="常规设置即时生效，归类规则请点击保存" Style="{StaticResource S.Hint}" Margin="0" />
+                        <TextBlock Text="开关调整后自动保存" Style="{StaticResource S.Hint}" Margin="0" />
                     </StackPanel>
                     <TextBlock Text="esc to close" Style="{StaticResource S.Hint}" Margin="0"
                                HorizontalAlignment="Right" />
@@ -852,91 +878,7 @@
                                     </DockPanel>
                                 </Border>
 
-                                <Button Style="{StaticResource D.Button}" Content="RESET APPEARANCE"
-                                        HorizontalAlignment="Left" Margin="0,18,0,0" Click="ResetAppearance_Click" />
-                            </StackPanel>
-                        </ScrollViewer>
-                    </DockPanel>
-                </TabItem>
-                <!-- ================= AUTO MODE ================= -->
-                <TabItem Header="04  AUTO MODE" Tag="&#xE8B7;">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
-                        <StackPanel>
-                            <DockPanel Margin="0,16,0,6">
-                                <CheckBox x:Name="RulesSwitch" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}"
-                                          Click="RulesSwitch_Click" AutomationProperties.Name="Auto-sort new desktop items"
-                                          ToolTip="Auto-sort new desktop items" VerticalAlignment="Center" />
-                                <TextBlock x:Name="RuleStatus" DockPanel.Dock="Right" Style="{StaticResource S.Label}" Margin="0,0,10,0" />
-                                <TextBlock Text="Auto-sort new desktop items" Style="{StaticResource S.Label}" FontWeight="SemiBold" FontSize="15" />
-                            </DockPanel>
-                            <Border Style="{StaticResource S.Row}">
-                                <StackPanel>
-                                    <TextBlock Text="按分区名称、已有项目和文件类型自动匹配。已分区的项目会留在原处。" Style="{StaticResource S.Hint}"/>
-                                    <WrapPanel Margin="0,12,0,6">
-                                        <Button x:Name="SortNow" Style="{StaticResource D.Button}" Content="一键智能整理" Click="RunAutoOrganize_Click" Foreground="{StaticResource D.Accent}"/>
-                                        <Button x:Name="PreviewRules" Style="{StaticResource D.Button}" Content="预览与调整" Click="RunAutoOrganize_Click" Margin="8,0"/>
-                                        <Button x:Name="UndoSort" Style="{StaticResource D.Button}" Content="Undo last sort" Click="UndoSort_Click" />
-                                    </WrapPanel>
-                                    <TextBlock x:Name="SortStatus" Style="{StaticResource S.Label}" TextWrapping="Wrap"/>
-                                    <CheckBox x:Name="Direct" Foreground="White" Margin="0,10,0,5" Click="Preference_Click" Content="一键整理时跳过本地预览（AI 建议仍需确认）"/>
-                                    <CheckBox x:Name="Learn" Foreground="White" Margin="0,6" Click="Preference_Click" Content="记住手动调整的文件名与目标分区"/>
-                                    <Expander Header="管理分类习惯" Foreground="White" Margin="0,8">
-                                        <StackPanel>
-                                            <ListBox x:Name="MemoryList" Height="108" Margin="0,6" DisplayMemberPath="Value"/>
-                                            <WrapPanel>
-                                                <Button Style="{StaticResource D.Button}" Content="删除所选" Click="Forget_Click"/>
-                                                <Button Style="{StaticResource D.Button}" Content="清空" Click="ForgetAll_Click" Margin="6,0"/>
-                                                <Button Style="{StaticResource D.Button}" Content="导出…" Click="Export_Click"/>
-                                                <Button Style="{StaticResource D.Button}" Content="导入…" Click="Import_Click" Margin="6,0"/>
-                                            </WrapPanel>
-                                        </StackPanel>
-                                    </Expander>
-                                </StackPanel>
-                            </Border>
-                            <TextBlock Text="DeepSeek 辅助分类" Style="{StaticResource S.Section}"/>
-                            <Border Style="{StaticResource S.Row}">
-                                <StackPanel>
-                                    <DockPanel>
-                                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource RuleChoice}" Width="220" x:Name="Policy" SelectionChanged="Policy_Changed"/>
-                                        <TextBlock Style="{StaticResource S.Label}" Text="手动整理时的隐私模式" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                    <TextBlock Text="优先本地匹配。仅手动整理时可发送一批待定项，每批最多 50 项，发送前逐项核对。新增图标始终在本地处理。" Style="{StaticResource S.Hint}"/>
-                                    <StackPanel x:Name="AiPanel">
-                                        <TextBlock Text="隐私模式仅用产品名和标准分类。增强模式允许使用过滤后的文件名与分区名，仍可能包含隐私信息。" Style="{StaticResource S.Hint}"/>
-                                        <TextBlock Text="API Key · 保存在此电脑的 Windows 凭据管理器" Style="{StaticResource S.Label}" Margin="0,12,0,6"/>
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="删除密钥" Click="DeleteKey_Click" Style="{StaticResource D.Button}"/>
-                                            <Button DockPanel.Dock="Right" Content="测试连接" Click="TestKey_Click" Style="{StaticResource D.Button}" Margin="6,0"/>
-                                            <Button DockPanel.Dock="Right" Content="保存密钥" Click="SaveKey_Click" Style="{StaticResource D.Button}" Margin="6,0,0,0"/>
-                                            <PasswordBox x:Name="KeyBox" MaxLength="256" Padding="5" Background="#101620" Foreground="White" CaretBrush="White"/>
-                                        </DockPanel>
-                                        <TextBlock x:Name="KeyStatus" Style="{StaticResource S.Hint}"/>
-                                        <DockPanel Margin="0,9,0,4">
-                                            <ComboBox x:Name="DailyLimit" DockPanel.Dock="Right" Style="{StaticResource RuleChoice}" Width="82" SelectionChanged="Limit_Changed"/>
-                                            <TextBlock DockPanel.Dock="Right" Text="每日上限  " VerticalAlignment="Center" Style="{StaticResource S.Hint}"/>
-                                            <TextBlock x:Name="Usage" VerticalAlignment="Center" Style="{StaticResource S.Hint}"/>
-                                        </DockPanel>
-                                        <Expander Header="调用记录与缓存" Foreground="White" Margin="0,8,0,0">
-                                            <StackPanel>
-                                                <TextBlock x:Name="Calls" TextWrapping="Wrap" Style="{StaticResource S.Hint}"/>
-                                                <Button Style="{StaticResource D.Button}" HorizontalAlignment="Left" Content="清除分类缓存" Click="ClearCache_Click" Margin="0,6"/>
-                                            </StackPanel>
-                                        </Expander>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <Expander Header="自定义规则（优先于智能匹配）" Foreground="#BCE6F4" Margin="0,16,0,0">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource S.Hint}" Text="可选。多个条件用逗号分隔，按顺序匹配，保存后用于托盘与新增图标。"/>
-                                    <StackPanel x:Name="RuleRows"/>
-                                    <WrapPanel Margin="0,10,0,6">
-                                        <Button Style="{StaticResource D.Button}" Content="+ ADD RULE" Click="AddRule_Click"/>
-                                        <Button Style="{StaticResource D.Button}" Content="DEFAULT RULES" Click="DefaultRules_Click" Margin="6,0"/>
-                                        <Button Style="{StaticResource D.Button}" Content="SAVE RULES" Click="SaveRules_Click"/>
-                                    </WrapPanel>
-                                </StackPanel>
-                            </Expander>
-                            <TextBlock Text="// LAYOUT" Style="{StaticResource S.Section}" />
+                            <TextBlock Text="分区排列" Style="{StaticResource S.Section}" />
 
                             <Border Style="{StaticResource S.Row}">
                                 <DockPanel>
@@ -967,6 +909,146 @@
                                 </DockPanel>
                             </Border>
 
+                                <Button Style="{StaticResource D.Button}" Content="RESET APPEARANCE"
+                                        HorizontalAlignment="Left" Margin="0,18,0,0" Click="ResetAppearance_Click" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+                <!-- ================= AUTO MODE ================= -->
+                <TabItem Header="04  AUTO MODE" Tag="&#xE8B7;">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
+                        <StackPanel>
+                            <Border Style="{StaticResource S.Row}" Background="#193343" Margin="0,16,0,14" Padding="18,14">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="UndoSort" DockPanel.Dock="Right" Style="{StaticResource SortButton}" Click="UndoSort_Click"/>
+                                        <Button x:Name="PreviewRules" DockPanel.Dock="Right" Style="{StaticResource SortButton}" Content="先预览" Margin="0,0,8,0" Click="RunAutoOrganize_Click"/>
+                                        <Button x:Name="SortNow" DockPanel.Dock="Right" Style="{StaticResource SortPrimary}" Margin="0,0,8,0" Click="RunAutoOrganize_Click"/>
+                                        <TextBlock Text="整理当前桌面" Foreground="#F2F8FF" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="只把未归类的图标放入现有分区。已整理的图标保持原位。" Style="{StaticResource S.Hint}" Foreground="#C0D6E3" Margin="0,8,0,0"/>
+                                    <TextBlock x:Name="SortStatus" Foreground="#80E9FF" TextWrapping="Wrap" FontSize="13" Margin="0,5,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource S.Label}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="整理偏好" Style="{StaticResource S.Section}" Margin="0,0,0,8"/>
+                            <Border Style="{StaticResource S.Row}" Padding="16,0">
+                                <StackPanel>
+                                    <DockPanel Margin="0,10">
+                                        <CheckBox x:Name="RulesSwitch" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}" Click="RulesSwitch_Click" AutomationProperties.Name="自动整理新增图标" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="自动整理新增图标" Style="{StaticResource S.Label}"/>
+                                            <TextBlock Text="仅处理开启后新增的项目，始终在本机完成。" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="#2C3849"/>
+                                    <DockPanel Margin="0,10">
+                                        <CheckBox x:Name="ShowPreview" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}" Click="Preference_Click" AutomationProperties.Name="手动整理前预览" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="手动整理前预览" Style="{StaticResource S.Label}"/>
+                                            <TextBlock Text="可逐项更改分区。关闭后本地结果直接生效，AI 建议仍需确认。" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="#2C3849"/>
+                                    <DockPanel Margin="0,10">
+                                        <CheckBox x:Name="Learn" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}" Click="Preference_Click" AutomationProperties.Name="记住手动分类" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="记住手动分类" Style="{StaticResource S.Label}"/>
+                                            <TextBlock Text="下次遇到同名文件时，优先使用你选过的分区。" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="AI 辅助分类" Margin="0,12,0,8" Style="{StaticResource S.Section}"/>
+                            <Border Style="{StaticResource S.Row}" Padding="16,14">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <CheckBox x:Name="AiSwitch" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}" Click="AiSwitch_Click" AutomationProperties.Name="使用 DeepSeek" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                        <Button x:Name="ManageKey" Style="{StaticResource SortButton}" DockPanel.Dock="Right" Click="ManageKey_Click" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource S.Label}" FontWeight="SemiBold" Text="DeepSeek"/>
+                                                <TextBlock x:Name="AiStatus" Style="{StaticResource S.Hint}" Foreground="#72DFF5" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="只在手动整理时辅助判断待定项，发送前由你确认。" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <StackPanel x:Name="AiPanel" Visibility="Collapsed">
+                                        <Border Height="1" Background="#334155" Margin="0,14,0,12"/>
+                                        <StackPanel x:Name="KeyEditor">
+                                            <TextBlock Style="{StaticResource S.Label}" Text="DeepSeek API 密钥" Margin="0,0,0,6"/>
+                                            <DockPanel>
+                                                <Button x:Name="VerifyKey" DockPanel.Dock="Right" Style="{StaticResource SortPrimary}" Click="VerifyKey_Click" Margin="8,0,0,0"/>
+                                                <PasswordBox x:Name="KeyBox" AutomationProperties.Name="DeepSeek API 密钥" Padding="8,5" KeyDown="KeyBox_KeyDown" MaxLength="256" Background="#101620" BorderBrush="#41566B" Foreground="White" CaretBrush="White"/>
+                                            </DockPanel>
+                                            <TextBlock x:Name="VerifyHint" Style="{StaticResource S.Hint}" Text="仅验证密钥，不发送桌面信息。验证通过后保存到本机 Windows 凭据管理器。"/>
+                                        </StackPanel>
+                                        <StackPanel x:Name="KeyTools">
+                                            <DockPanel>
+                                                <ComboBox DockPanel.Dock="Right" Style="{StaticResource RuleChoice}" Width="200" x:Name="Policy" SelectionChanged="Policy_Changed"/>
+                                                <TextBlock Style="{StaticResource S.Label}" Text="允许发送的信息" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                            <TextBlock x:Name="PrivacyHint" Style="{StaticResource S.Hint}"/>
+                                            <DockPanel Margin="0,12,0,4">
+                                                <ComboBox x:Name="DailyLimit" DockPanel.Dock="Right" Style="{StaticResource RuleChoice}" Width="72" SelectionChanged="Limit_Changed"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="每天最多调用（次）" Margin="0,0,8,0" VerticalAlignment="Center" Style="{StaticResource S.Hint}"/>
+                                                <TextBlock x:Name="Usage" VerticalAlignment="Center" Style="{StaticResource S.Hint}"/>
+                                            </DockPanel>
+                                            <Expander Header="调用记录与缓存" Foreground="#C3D4E5" Margin="0,6,0,10">
+                                                <StackPanel>
+                                                    <TextBlock x:Name="Calls" TextWrapping="Wrap" Style="{StaticResource S.Hint}"/>
+                                                    <Button Style="{StaticResource SortButton}" HorizontalAlignment="Left" Content="清除分类缓存" Click="ClearCache_Click" Margin="0,6"/>
+                                                </StackPanel>
+                                            </Expander>
+                                            <DockPanel LastChildFill="False">
+                                                <Button x:Name="DeleteKey" DockPanel.Dock="Right" Content="删除密钥" Foreground="#FFB9AD" Click="DeleteKey_Click" Style="{StaticResource SortButton}"/>
+                                                <Button x:Name="TestKey" Content="测试连接" Click="TestKey_Click" Style="{StaticResource SortButton}"/>
+                                                <Button x:Name="ReplaceKey" Content="更换密钥" Click="ReplaceKey_Click" Style="{StaticResource SortButton}" Margin="8,0,0,0"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                        <TextBlock x:Name="KeyStatus" Style="{StaticResource S.Hint}" Foreground="#80E9FF"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="高级设置" Margin="0,12,0,8" Style="{StaticResource S.Section}"/>
+                            <Border Style="{StaticResource S.Row}">
+                                <StackPanel>
+                                    <Expander x:Name="RulesPanel" Foreground="#D9E6F3">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource S.Hint}" Text="按顺序匹配，多个条件用逗号分隔。保存后用于手动和自动整理。"/>
+                                            <StackPanel x:Name="RuleRows"/>
+                                            <WrapPanel Margin="0,10,0,6">
+                                                <Button x:Name="AddRuleButton" Style="{StaticResource SortButton}" Content="添加规则" Click="AddRule_Click"/>
+                                                <Button Style="{StaticResource SortButton}" Content="加载默认规则" Click="DefaultRules_Click" Margin="8,0"/>
+                                                <Button x:Name="PreviewDraft" Style="{StaticResource SortButton}" Content="预览规则" Click="RunAutoOrganize_Click" Margin="0,0,8,0"/>
+                                                <Button x:Name="SaveRules" Style="{StaticResource SortPrimary}" Content="保存规则" Click="SaveRules_Click"/>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="RuleStatus" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </Expander>
+                                    <Border Height="1" Background="#2C3849" Margin="0,10"/>
+                                    <Expander x:Name="MemoryPanel" Foreground="#D9E6F3">
+                                        <StackPanel>
+                                            <ListBox x:Name="MemoryList" Height="108" Margin="0,8" DisplayMemberPath="Value" Background="#111923" Foreground="White" BorderBrush="#334155"/>
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource SortButton}" Content="删除所选" Click="Forget_Click"/>
+                                                <Button Style="{StaticResource SortButton}" Content="清空" Click="ForgetAll_Click" Margin="8,0"/>
+                                                <Button Style="{StaticResource SortButton}" Content="导出…" Click="Export_Click"/>
+                                                <Button Style="{StaticResource SortButton}" Content="导入…" Click="Import_Click" Margin="8,0"/>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="MemoryStatus" Style="{StaticResource S.Hint}"/>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

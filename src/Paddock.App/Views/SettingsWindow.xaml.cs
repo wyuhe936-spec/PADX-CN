@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        CloseKeyPanel();
         CurrentApp.PaddockManager.LayoutChanged -= RefreshUndo;
         _viewModel.FlushSave();
         base.OnClosed(e);
