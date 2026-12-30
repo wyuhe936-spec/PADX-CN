@@ -159,19 +159,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Updates: only when asked, never on its own -->
-                <DockPanel Margin="0,14,0,0">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="InstallButton" Style="{StaticResource D.Button}" Content="INSTALL UPDATE"
-                                Foreground="{StaticResource D.Accent}" Margin="0,0,8,0" Visibility="Collapsed"
-                                Click="Install_Click" />
-                        <Button x:Name="CheckButton" Style="{StaticResource D.Button}" Content="CHECK FOR UPDATES"
-                                Click="Check_Click" />
-                    </StackPanel>
-                    <TextBlock x:Name="UpdateText" VerticalAlignment="Center" FontFamily="{StaticResource D.Mono}"
-                               FontSize="11" Foreground="{StaticResource D.TextDim}" TextWrapping="Wrap"
-                               Text="&gt; updates     not checked" />
-                </DockPanel>
+                <Button Style="{StaticResource D.Button}" Content="软件更新" HorizontalAlignment="Right"
+                        Margin="0,14,0,0" Click="Check_Click"/>
 
                 <!-- What it does -->
                 <TextBlock Text="// FEATURES" Style="{StaticResource D.Section}" Margin="0,20,0,8" />

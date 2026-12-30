@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
+using Paddock.App.Services;
 using Paddock.Core.Models;
 using Paddock.Core.Services;
 using Paddock.Shell;
@@ -14,6 +15,7 @@ public class IconViewModel : INotifyPropertyChanged
 {
     private readonly IconEntry _entry;
     private ImageSource? _iconImage;
+    private readonly RecycleBinIcon? _bin;
 
     public IconViewModel(IconEntry entry)
         : this(entry, ((App)Application.Current).IconExtractor)
@@ -34,6 +36,13 @@ public class IconViewModel : INotifyPropertyChanged
         ListName = Path.GetExtension(entry.DesktopPath).ToLowerInvariant() is ".lnk" or ".url" or ".website"
             ? DisplayName : Path.GetFileName(entry.DesktopPath);
 
+        if (Application.Current is App { Host: { } host } && SystemIconShortcuts.IsRecycleBin(entry.DesktopPath))
+        {
+            _bin = host.BinIcon;
+            PropertyChangedEventManager.AddHandler(_bin, BinChanged, nameof(RecycleBinIcon.Image));
+            _bin.Start();
+            if (_bin.Image != null) return;
+        }
         BeginLoadIcon(iconExtractor);
     }
 
@@ -56,7 +65,9 @@ public class IconViewModel : INotifyPropertyChanged
     /// The item's icon. Filled in asynchronously — a paddock draws immediately
     /// and its icons appear as the shell hands them over.
     /// </summary>
-    public ImageSource? IconImage => _iconImage;
+    public ImageSource? IconImage => _bin?.Image ?? _iconImage;
+
+    private void BinChanged(object? sender, PropertyChangedEventArgs e) => OnPropertyChanged(nameof(IconImage));
 
     private bool _isSpotlit;
     private bool _isSelected;

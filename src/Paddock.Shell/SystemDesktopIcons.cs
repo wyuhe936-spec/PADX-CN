@@ -31,7 +31,7 @@ public static class SystemDesktopIcons
         new("{59031a47-3f72-44a7-89c5-5595fe6b30ee}", ShownByDefault: false), // User's Files
         new("{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", ShownByDefault: false), // Network
         new("{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}", ShownByDefault: false), // Control Panel
-        new("{645FF040-5081-101B-9F08-00AA002F954E}", ShownByDefault: true),  // Recycle Bin
+        new(RecycleBin.Clsid, ShownByDefault: true),  // Recycle Bin
     ];
 
     /// <summary>
@@ -167,7 +167,7 @@ public static class SystemDesktopIcons
         key.SetValue(clsid, value, RegistryValueKind.DWord);
     }
 
-    private static IntPtr Parse(string clsid)
+    internal static IntPtr Parse(string clsid)
     {
         var hr = SHParseDisplayName($"::{clsid}", IntPtr.Zero, out var pidl, 0, out _);
         return hr == 0 ? pidl : IntPtr.Zero;

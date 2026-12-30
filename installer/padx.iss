@@ -62,7 +62,26 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
+Filename: "{app}\{#AppExe}"; Flags: nowait skipifnotsilent; Check: IsPadxUpdate
+
 [Code]
+function IsPadxUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:PADXUPDATE|0}') = '1';
+end;
+
+function InitializeSetup: Boolean;
+var
+  Count: Integer;
+begin
+  Result := True;
+  if IsPadxUpdate then
+    for Count := 1 to 100 do begin
+      if not CheckForMutexes('Local\Paddock.SingleInstance') then Exit;
+      Sleep(100);
+    end;
+end;
+
 // Pad items stay on the desktop, so there is nothing to ask. Before padx goes
 // it tidies up after itself: Windows' desktop icons back on, and anything an
 // old version (before 3.0) left in the hidden Desktop\.Paddock folder back

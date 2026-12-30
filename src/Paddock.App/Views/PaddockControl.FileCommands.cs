@@ -205,6 +205,7 @@ public partial class PaddockControl
         }
         finally
         {
+            if (!permanently) CurrentApp.Host?.BinIcon.Request();
             ViewModel.RefreshIcons();
             RefreshDesktopReferences();
         }

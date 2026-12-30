@@ -1191,6 +1191,60 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+                <TabItem x:Name="UpdatesTab" Header="软件更新" Tag="&#xE895;">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,0,22,20">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource S.Section}" Text="软件更新"/>
+                            <Border Style="{StaticResource S.Row}" Background="#193343" Padding="18,16">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Style="{StaticResource SortPrimary}" Content="检查更新" Click="CheckUpdate_Click"/>
+                                        <TextBlock x:Name="CurrentBuild" Foreground="White" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="UpdateStatus" Margin="0,10,0,2" Foreground="#80E9FF" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="LastCheck" Style="{StaticResource S.Hint}"/>
+                                    <ProgressBar x:Name="DownloadBar" Height="5" Margin="0,12,0,0" Maximum="100"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="ReleaseCard" Style="{StaticResource S.Row}" Margin="0,8">
+                                <StackPanel>
+                                    <TextBlock x:Name="ReleaseVersion" Style="{StaticResource S.Label}"/>
+                                    <TextBlock x:Name="ReleaseNotes" Style="{StaticResource S.Hint}" MaxHeight="200" TextTrimming="CharacterEllipsis"/>
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource SortPrimary}" Content="立即更新" Click="InstallUpdate_Click"/>
+                                        <Button Style="{StaticResource SortButton}" Content="稍后提醒" Click="Later_Click" Margin="8,0"/>
+                                        <Button Style="{StaticResource SortButton}" Content="跳过此版本" Click="Skip_Click"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource S.Section}" Text="更新偏好"/>
+                            <Border Style="{StaticResource S.Row}">
+                                <DockPanel>
+                                    <CheckBox x:Name="AutoCheck" DockPanel.Dock="Right" Style="{StaticResource D.Toggle}" Click="AutoCheck_Click" AutomationProperties.Name="自动检查更新" VerticalAlignment="Center"/>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource S.Label}" Text="自动检查更新"/>
+                                        <TextBlock Style="{StaticResource S.Hint}" Text="每天检查一次正式版本，确认后才下载并重启。"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource S.Row}">
+                                <StackPanel>
+                                    <TextBlock x:Name="SourceLabel" Style="{StaticResource S.Label}"/>
+                                    <Expander Header="配置国内更新源" Foreground="#BCE6F4" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource S.Hint}" Text="填写存放签名清单和安装包的 HTTPS 目录。配置后优先访问该目录，失败时切回 GitHub。清空后保存可恢复默认。"/>
+                                            <DockPanel Margin="0,8,0,0">
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource SortButton}" Click="SaveMirror_Click" Content="保存" Margin="8,0,0,0"/>
+                                                <TextBox x:Name="Mirror" Style="{StaticResource D.Field}" MaxLength="512" AutomationProperties.Name="国内更新目录"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
+                            <Button HorizontalAlignment="Left" Margin="0,14" Style="{StaticResource SortButton}" Content="查看 GitHub 历史版本" Click="HistoryReleases_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
             </TabControl>
         </DockPanel>
     </Border>

@@ -179,6 +179,7 @@ public partial class App : Application
 
         Pins = new WindowPins(this);
         InitializeTrayIcon();
+        Updates.Start();
 
         // Older versions moved pad items into Desktop\.Paddock; they go back
         // onto the desktop once, and the pads point at them there.
@@ -389,6 +390,14 @@ public partial class App : Application
             System.Windows.Forms.ToolTipIcon.Info);
     }
 
+    internal Updater Updates { get; } = new();
+
+    internal void ShowUpdates()
+    {
+        OpenSettings();
+        _settingsWindow?.ShowUpdates();
+    }
+
     private void InitializeTrayIcon()
     {
         _trayIcon = new System.Windows.Forms.NotifyIcon
@@ -467,6 +476,9 @@ public partial class App : Application
             showHidden.Text = F("Show Hidden Pads ({0})", hidden);
         };
         menu.Items.Add("-");
+        var update = menu.Items.Add("检查更新…", null, (_, _) => ShowUpdates());
+        Updates.Changed += () => update.Text = Updates.Available ? $"更新到 v{Updates.Latest!.Version}…" : "检查更新…";
+        Updates.Notify += message => _trayIcon?.ShowBalloonTip(5000, "PADX-CN", message + "，请在托盘菜单中查看。", System.Windows.Forms.ToolTipIcon.Info);
         menu.Items.Add(T("Settings"), Helpers.TrayMenuIcons.Settings(iconSize), (_, _) => OpenSettings());
         foreach (var item in menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>())
             item.Padding = new System.Windows.Forms.Padding(3, 5, 10, 5);
@@ -961,6 +973,7 @@ public partial class App : Application
         _hotkeys?.Dispose();
         _search?.Close();
         _desktopDrag?.Dispose();
+        Updates.Stop();
         _watchdog?.Dispose();
         Host?.Dispose();
         DesktopIconService?.Dispose();

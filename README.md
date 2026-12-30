@@ -4,6 +4,14 @@
 
 这是基于 [padx](https://github.com/serkanyardim/padx/tree/d6abaa14dcd9adc7d3389b5c2f185da7d6573b53) 独立维护的中文增强版。上游项目源自 [Paddock](https://github.com/HappyDane/Paddock)。
 
+## 软件更新
+
+从 3.2.0 开始，右键托盘选择 **检查更新**，或打开 **设置 → 软件更新**。默认每天自动检查一次正式版，失败后稍后重试。可关闭自动检查、手动检查或跳过某个版本。只有确认后才下载安装包并重启。更新前会在本机设置目录的 `update-backup` 保存程序和主要配置的备份。
+
+默认更新源是 [PADX-CN Releases](https://github.com/wyuhe936-spec/PADX-CN/releases)。国内更新目录可选，需通过 HTTPS 同时提供 `update.json` 和同版本的安装包。配置后优先访问该目录，失败时回退到 GitHub。只接受内置公钥验证通过的更新清单，校验长度和 SHA-256 后才会运行安装包。首次从 3.1.x 升级请手动下载安装包。
+
+发布者在 Windows 发布账户下用 PowerShell 7 执行 `./sign-update.ps1 -Folder ./artifacts -Notes '本版改动'`，把生成的 update.json 和安装包一并上传到同一正式版本。签名私钥只保存在该账户的 Windows CNG 密钥存储中。其他维护者自行构建时需要替换公钥并使用自己的密钥，无法向现有客户端签发更新。
+
 ## 日常使用
 
 - **整理图标**　按住 Ctrl 点选多个图标，按住 Shift 连选，或在空白处拖动框选。Ctrl+Z 可撤销最近一次分区间移动。

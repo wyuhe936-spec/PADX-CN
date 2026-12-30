@@ -24,6 +24,7 @@ internal sealed class PaddockHost : IDisposable
     private static readonly TimeSpan ZOrderInterval = TimeSpan.FromSeconds(3);
 
     private readonly App _app;
+    internal RecycleBinIcon BinIcon { get; } = new();
     internal LayoutHistory History { get; } = new(System.IO.Path.Combine(AppPaths.DataFolder, "layout-history.json"));
     private readonly DispatcherTimer _historyTimer = new() { Interval = TimeSpan.FromMilliseconds(850) };
 
@@ -519,6 +520,7 @@ internal sealed class PaddockHost : IDisposable
             return;
 
         _disposed = true;
+        BinIcon.Dispose();
         _app.PaddockManager.LayoutChanged -= ScheduleDesktopSync;
         _app.PaddockManager.LayoutChanged -= ScheduleSnapshot;
         _app.PaddockManager.PlacementChanged -= ScheduleSnapshot;

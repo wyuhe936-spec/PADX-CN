@@ -302,7 +302,7 @@ public sealed class IconExtractor : IDisposable
         }
     }
 
-    private static BitmapSource? CreateBitmap(IntPtr iconHandle)
+    internal static BitmapSource? CreateBitmap(IntPtr iconHandle)
     {
         try
         {

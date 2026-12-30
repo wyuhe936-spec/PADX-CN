@@ -1207,6 +1207,8 @@ public partial class PaddockControl : UserControl
     {
         var path = icon.FullPath;
         var result = await ShellContextMenu.ShowAsync(element, path, screenPoint, Lang.T("Rename"));
+        if (result == ShellMenuResult.Delete || (result == ShellMenuResult.Invoked && Services.SystemIconShortcuts.IsRecycleBin(path)))
+            CurrentApp.Host?.BinIcon.Request();
         if (result == ShellMenuResult.None || !IsLoaded || icon.FullPath != path) return;
 
         if (result == ShellMenuResult.Rename)

@@ -13,6 +13,13 @@ namespace Paddock.App.Services;
 /// </summary>
 internal static class SystemIconShortcuts
 {
+    private static readonly Lazy<string> BinPath = new(() =>
+        PathFor(SystemDesktopIcons.All.Single(icon => icon.Clsid == RecycleBin.Clsid)));
+
+    internal static bool IsRecycleBin(string path) =>
+        string.Equals(Path.GetDirectoryName(path), Folder, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(path, BinPath.Value, StringComparison.OrdinalIgnoreCase);
+
     public static string Folder => Path.Combine(AppPaths.DataFolder, "system");
 
     /// <summary>The shortcut file standing in for a built-in icon (not created here).</summary>

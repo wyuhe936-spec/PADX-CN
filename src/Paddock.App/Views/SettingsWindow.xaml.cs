@@ -18,6 +18,7 @@ public partial class SettingsWindow : Window
         var app = (App)Application.Current;
         _viewModel = new SettingsViewModel(app.Settings);
         DataContext = _viewModel;
+        LoadUpdates();
         LoadRules();
         app.PaddockManager.LayoutChanged += RefreshUndo;
         Activated += (_, _) => { RefreshUsage(); RefreshMemory(); };
@@ -33,6 +34,7 @@ public partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        Updates.Changed -= RefreshUpdates;
         CloseKeyPanel();
         CurrentApp.PaddockManager.LayoutChanged -= RefreshUndo;
         _viewModel.FlushSave();
