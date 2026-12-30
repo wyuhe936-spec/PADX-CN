@@ -95,15 +95,9 @@ internal sealed class Updater
             }
             catch (Exception) when (!token.IsCancellationRequested) { Log.Warn("Update mirror unavailable or invalid."); }
         }
-        using var json = JsonDocument.Parse(await ReadAsync("https://api.github.com/repos/wyuhe936-spec/PADX-CN/releases/latest", token));
-        var root = json.RootElement;
-        var tag = root.GetProperty("tag_name").GetString();
-        if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean() ||
-            tag is not ['v', ..] || !UpdateManifest.Stable(tag[1..])) throw new InvalidDataException();
-        if (!UpdateCheck.IsNewer(Version.Parse(tag[1..]), Current)) return null;
-        var manifest = UpdateManifest.Verify(await ReadAsync($"{UpdateManifest.Repository}/download/{tag}/update.json", token));
-        if ("v" + manifest.Version != tag) throw new InvalidDataException();
-        return manifest;
+        // GitHub serves the signed asset without consuming the anonymous API quota.
+        var latest = UpdateManifest.Verify(await ReadAsync($"{UpdateManifest.Repository}/latest/download/update.json", token));
+        return UpdateCheck.IsNewer(latest.Number, Current) ? latest : null;
     }
 
     public async Task CheckAsync(bool background = false)
