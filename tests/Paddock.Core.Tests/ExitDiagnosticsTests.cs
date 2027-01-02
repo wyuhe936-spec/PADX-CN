@@ -8,6 +8,26 @@ public class ExitDiagnosticsTests : IDisposable
     private readonly List<string> _events = [];
     public void Dispose() => File.Delete(_path);
 
+    [Theory]
+    [InlineData(0, 1, null, false)]
+    [InlineData(1, 0, null, false)]
+    [InlineData(1, 1, null, true)]
+    [InlineData(1, 1, "tray-exit", false)]
+    [InlineData(1, 1, "installer-update", false)]
+    [InlineData(1, 1, "settings-restart", false)]
+    [InlineData(1, int.MinValue, null, false)]
+    [InlineData(1, int.MinValue + 1, null, false)]
+    [InlineData(1, 0x40000001, null, false)]
+    public void OnlyConfirmedMaintenanceCanRecover(int confirmed, int flags, string? request, bool expected)
+    {
+        var d = new ExitDiagnostics(_path, _events.Add);
+        if (request != null) d.Request(request);
+        d.WindowMessage(0x11, 0, flags);
+        Assert.False(d.MaintenanceConfirmed);
+        d.WindowMessage(0x16, confirmed, flags);
+        Assert.Equal(expected, d.MaintenanceConfirmed);
+    }
+
     [Fact]
     public void InterruptedRunIsReportedOnceAndCleanExitClearsMarker()
     {

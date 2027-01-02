@@ -11,6 +11,8 @@ public sealed class ExitDiagnostics
     private readonly string _id = $"pid={Environment.ProcessId} start={DateTimeOffset.Now:O}";
     private string? _request;
     private string? _session;
+    private bool _maintenance;
+    public bool MaintenanceConfirmed => _maintenance && _request == null;
     private string? _lastMessage;
     private long _lastTime;
     private volatile bool _completed;
@@ -65,6 +67,7 @@ public sealed class ExitDiagnostics
             if (msg == 0x11) message = $"WM_QUERYENDSESSION {detail}";
             else
             {
+                _maintenance = wParam != 0 && flags == 1;
                 _session = wParam == 0 ? null : $"WM_ENDSESSION {detail}";
                 message = $"WM_ENDSESSION confirmed={wParam != 0} {detail}";
             }

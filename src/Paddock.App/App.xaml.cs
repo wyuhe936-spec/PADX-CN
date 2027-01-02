@@ -94,6 +94,8 @@ public partial class App : Application
 
     internal AutoOrganizer? AutoOrganizer { get; private set; }
 
+    private readonly MaintenanceRestart _maintenance = new();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -133,6 +135,26 @@ public partial class App : Application
             return;
         }
 
+        bool recovered = e.Args is ["--desktop-maintenance", _];
+        if (e.Args is ["--desktop" or "--desktop-maintenance", _])
+        {
+            if (!DesktopLaunch.Accept(e.Args)) { Shutdown(); return; }
+        }
+        else if (System.IO.Path.GetFileName(Environment.ProcessPath)?.Equals("padx.exe", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            bool maintenance = e.Args is ["--maintenance", _];
+            if (maintenance && !MaintenanceRestart.Consume(e.Args[1])) { Shutdown(); return; }
+            bool started = DesktopLaunch.Start(maintenance);
+            if (!started && !maintenance)
+                MessageBox.Show("无法通过 Windows 任务计划程序独立启动，请检查 Task Scheduler 服务。", "PADX-CN");
+            Shutdown(started ? 0 : 1);
+            return;
+        }
+
+        foreach (string variable in Environment.GetEnvironmentVariables().Keys)
+            if (variable.StartsWith("CODEX_", StringComparison.OrdinalIgnoreCase))
+                Environment.SetEnvironmentVariable(variable, null);
+        Environment.CurrentDirectory = System.IO.Path.GetDirectoryName(Environment.ProcessPath!)!;
         _watchdog = new UiWatchdog(Dispatcher);
         Log.Info($"padx starting (v{typeof(App).Assembly.GetName().Version}).");
 
@@ -180,6 +202,7 @@ public partial class App : Application
         Pins = new WindowPins(this);
         InitializeTrayIcon();
         Updates.Start();
+        _maintenance.Start(recovered);
 
         // Older versions moved pad items into Desktop\.Paddock; they go back
         // onto the desktop once, and the pads point at them there.
@@ -962,6 +985,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         ExitLog?.BeginExit(e.ApplicationExitCode);
+        _maintenance.Finish(ExitLog?.MaintenanceConfirmed == true);
         Pins?.Dispose();
         PaddockManager?.SaveLayout();
 
